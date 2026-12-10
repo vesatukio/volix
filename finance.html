@@ -26,7 +26,7 @@
 const SUPABASE_URL="https://cnoqhoyrkzdiscyvhpek.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_2seFSBXGfjrmMRD9kaJO5Q_70VqoUHY";
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-const authScreen=document.getElementById("authScreen"),appShell=document.getElementById("appShell"),authMsg=document.getElementById("authMsg"),loginForm=document.getElementById("loginForm"),loginBtn=document.getElementById("loginBtn"),logoutBtn=document.getElementById("logoutBtn"),authUser=document.getElementById("authUser");
+const authScreen=document.getElementById("authScreen"),appShell=document.getElementById("appShell"),authMsg=document.getElementById("authMsg"),loginForm=document.getElementById("loginForm"),loginBtn=document.getElementById("loginBtn"),logoutBtn=document.getElementById("logoutBtn"),authUser=document.getElementById("authUser"),cloudStatus=document.getElementById("cloudStatus");
 let cloudUserId=null,cloudReady=false,cloudSaveTimer=null,activeLoad=0;
 function showAuthShell(session){authUser.textContent=session?(session.user.email||"Akun aktif"):"";logoutBtn.hidden=!session;authScreen.hidden=!!session;appShell.hidden=!session;}
 function mergeRows(remote,local,keyFn){const map=new Map();[...(Array.isArray(remote)?remote:[]),...(Array.isArray(local)?local:[])].forEach(row=>map.set(keyFn(row),row));return [...map.values()];}
