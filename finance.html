@@ -106,7 +106,7 @@ function renderTodayOrders(){
   ["Return / pengembalian",["TO_RETURN","IN_RETURN","RETURNED","RETURN_REQUESTED"]],
   ["Dibatalkan",["CANCELLED","IN_CANCEL","CANCELED"]]
  ];
- const statusGroup=s=>{s=String(s||"").toUpperCase();if(groups[4][1].includes(s)||s.includes("BATAL")||s.includes("CANCEL"))return 4;if(groups[3][1].includes(s)||s.includes("RETURN"))return 3;if(groups[3][1].includes(s)||s.includes("SELESAI")||s==="COMPLETED")return 3;if(groups[2][1].includes(s)||s.includes("SHIP")||s.includes("KIRIM"))return 2;if(groups[1][1].includes(s)||s.includes("PROCES"))return 1;return 0};
+ const statusGroup=s=>{s=String(s||"").toUpperCase();if(groups[5][1].includes(s)||s.includes("BATAL")||s.includes("CANCEL"))return 5;if(groups[4][1].includes(s)||s.includes("RETURN"))return 4;if(groups[3][1].includes(s)||s.includes("SELESAI")||s==="COMPLETED")return 3;if(groups[2][1].includes(s)||s.includes("SHIP")||s.includes("KIRIM"))return 2;if(groups[1][1].includes(s)||s.includes("PROCES"))return 1;return 0};
  const map=new Map();todayRows.forEach(o=>{const key=(o.store||"dutakita")+"|"+o.number;if(!map.has(key))map.set(key,{store:o.store||"dutakita",number:o.number,date:o.date,status:o.status||"Belum diketahui",items:[],total:0});const x=map.get(key);x.items.push(o);x.total+=(Number(o.qty)||0)*(Number(o.price)||0);if(statusGroup(o.status)>statusGroup(x.status))x.status=o.status||x.status});
  const list=[...map.values()].sort((a,b)=>String(b.number).localeCompare(String(a.number)));
  const el=$("todayOrdersByStatus");if(!el)return;
