@@ -126,6 +126,7 @@ th{background:#eff4ff}
 .order-row-finance b{font-size:12px;color:#1e293b;overflow-wrap:anywhere}
 .order-row-finance .order-row-profit{grid-column:span 4;background:#eafaf1;display:flex;justify-content:space-between;align-items:center}
 .order-row-profit b{font-size:17px;color:#047857}
+.order-shipping-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.order-shipping-actions button{border:0;border-radius:8px;padding:8px 11px;background:#eaf1ff;color:#1d4ed8;font-weight:700;font-size:11px;cursor:pointer}.order-shipping-actions button:disabled{opacity:.55}.shipping-result{display:none;margin-top:8px;padding:10px;background:#f8fafc;border:1px solid #dbe4f0;border-radius:9px;font-size:11px;white-space:pre-wrap;overflow-wrap:anywhere;color:#334155}
 .order-total{background:linear-gradient(135deg,#eaf2ff,#e9fbf2);border:1px solid #cddff5;border-radius:14px;padding:14px;margin-top:18px}
 .order-total h4{margin:0 0 8px;color:#203d72;font-size:13px}
 .order-total>div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #d8e5f3;font-size:12px}
@@ -258,11 +259,13 @@ function renderTodayOrders(){
  el.innerHTML=groups.map(([label],idx)=>{
   const rows=rowsFor.filter(x=>statusGroup(x.o.status)===idx);
   return '<section class="order-status-group"><h4>'+label+' <b>('+rows.length+')</b></h4>'+
-   (rows.length?'<div class="order-list">'+rows.map(x=>{
+   (rows.length?'<div class="order-list">'+rows.map((x,rowIndex)=>{
     const o=x.o,products=o.items.map(i=>'<div class="order-product"><b>'+esc(i.code||i.name||"Produk")+'</b><span>'+esc(i.name||"")+'</span><small>'+Number(i.qty||0)+' × '+money(i.price)+'</small></div>').join("");
     return '<article class="order-row"><div class="order-row-title"><b>'+esc(String(o.store).toUpperCase())+'</b><span>'+esc(statusLabel(o.status))+'</span></div><div class="order-row-number">Pesanan #'+esc(o.number)+'</div>'+products+
      '<div class="order-row-meta"><span>Resi</span><b>'+(x.tracking?esc(x.tracking):'<em>Belum tersedia dari Shopee</em>')+'</b></div>'+
-     '<div class="order-row-finance"><div><small>Omzet produk</small><b>'+money(x.omzet)+'</b></div><div><small>Total modal</small><b>'+money(x.modal)+'</b></div><div><small>Dana diterima</small><b>'+(x.payoutKnown?money(x.payout):'Belum diambil dari Shopee')+'</b></div><div><small>Packing</small><b>'+money(x.packing)+'</b></div><div class="order-row-profit"><small>'+(x.payoutKnown?'LABA BERSIH':'ESTIMASI LABA (belum ada Dana Diterima)')+'</small><b>'+money(x.laba)+'</b></div></div></article>';
+     '<div class="order-row-finance"><div><small>Omzet produk</small><b>'+money(x.omzet)+'</b></div><div><small>Total modal</small><b>'+money(x.modal)+'</b></div><div><small>Dana diterima</small><b>'+(x.payoutKnown?money(x.payout):'Belum diambil dari Shopee')+'</b></div><div><small>Packing</small><b>'+money(x.packing)+'</b></div><div class="order-row-profit"><small>'+(x.payoutKnown?'LABA BERSIH':'ESTIMASI LABA (belum ada Dana Diterima)')+'</small><b>'+money(x.laba)+'</b></div></div>'+
+     (String(o.status||'').toUpperCase()==='READY_TO_SHIP'?'<div class="order-shipping-actions"><button type="button" data-shopee-action="shipping_parameter" data-store="'+esc(o.store)+'" data-order="'+esc(o.number)+'" data-result="ship-result-'+rowIndex+'">Cek pilihan pengiriman</button></div><div class="shipping-result" id="ship-result-'+rowIndex+'"></div>':
+      (['PROCESSED','READY_TO_PICK','SHIPPED','TO_CONFIRM_RECEIVE','COMPLETED','TERKIRIM','DALAM PENGIRIMAN'].includes(String(o.status||'').toUpperCase())?'<div class="order-shipping-actions"><button type="button" data-shopee-action="tracking" data-store="'+esc(o.store)+'" data-order="'+esc(o.number)+'" data-result="ship-result-'+rowIndex+'">Perbarui / cek resi</button></div><div class="shipping-result" id="ship-result-'+rowIndex+'"></div>':''))+'</article>';
    }).join("")+'</div>':'<div class="empty-card">Belum ada pesanan pada status ini.</div>')+'</section>';
  }).join("")+
  '<section class="order-total"><h4>REKAP PESANAN HARI INI</h4><div><span>Jumlah pesanan</span><b>'+rowsFor.length+'</b></div><div><span>Total omzet produk</span><b>'+money(totalOmzet)+'</b></div><div><span>Total modal barang</span><b>'+money(totalModal)+'</b></div><div><span>Total packing</span><b>'+money(totalPacking)+'</b></div><div><span>Total Dana Diterima Shopee</span><b>'+money(totalPayout)+(paidRows.length<rowsFor.length?' · '+paidRows.length+'/'+rowsFor.length+' pesanan terisi':'')+'</b></div><div class="order-total-profit"><span>Estimasi laba / laba bersih</span><b>'+money(rowsFor.reduce((n,x)=>n+x.laba,0))+'</b></div><p class="hint">Laba final dihitung dari Dana Diterima Shopee − total modal − packing. Untuk pesanan yang Dana Diterima-nya belum tersedia, angka laba masih estimasi dari omzet produk − modal − packing.</p></section>';
@@ -313,5 +316,20 @@ function importShopeeText(raw){let delimiter=raw.includes('\t')?'\t':',';let row
 $('pasteShopee').onclick=()=>{try{importShopeeText($('shopeePaste').value)}catch(e){alert('Gagal impor: '+e.message)}};
 $('shopeeFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{importShopeeText(await f.text())}catch(err){alert('Gagal impor: '+err.message)}e.target.value=''};
 $('csvFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let rows=parseCSV((await f.text()).replace(/^\ufeff/,'')),head=rows.shift().map(x=>x.trim().toLowerCase()),idx=k=>head.indexOf(k),added=0,skip=0;for(let r of rows){let get=k=>idx(k)<0?'':r[idx(k)]??'',number=get('nomor').trim();if(!number||db.orders.some(x=>x.number===number&&(x.store||"dutakita")===($("importStore").value||"dutakita"))){skip++;continue}let n=k=>Math.max(0,Number(get(k))||0),code=get('sku').trim(),sku=db.skus.find(x=>x.code===code);db.orders.push({id:String(Date.now()+added),store:$("importStore").value,date:get('tanggal')||today(),number,code,name:get('nama')||sku?.name||'',qty:n('qty')||1,price:n('harga'),modal:get('modal')===''?(sku?.cost||0):n('modal'),discount:n('diskon'),admin:n('admin'),service:n('layanan'),ship:n('ongkir'),ads:n('iklan'),packing:get('packing')===''?500:n('packing'),other:n('biaya_lain'),payout:get('dana_cair')}) ;added++}save();render();alert('Impor selesai. Ditambahkan: '+added+'; dilewati/kembar: '+skip)}catch(err){alert('CSV tidak dapat dibaca. Gunakan template Volix.')}e.target.value=''};
+async function checkShopeeLogistics(button){
+ const store=button.dataset.store,order=button.dataset.order,action=button.dataset.shopeeAction,resultEl=$(button.dataset.result);
+ if(!store||!order||!resultEl)return;
+ button.disabled=true;const original=button.textContent;button.textContent="Memeriksa...";
+ resultEl.style.display="block";resultEl.textContent="Menghubungi Shopee...";
+ try{
+  const {data,error}=await sb.functions.invoke("volix-shopee",{body:{action,store,order_sn:order}});
+  if(error)throw error;
+  if(!data?.ok)throw new Error(data?.error||"Shopee tidak memberikan data.");
+  const payload=action==="shipping_parameter"?data.shipping_parameter:data.tracking;
+  resultEl.textContent=JSON.stringify(payload??data,null,2);
+ }catch(e){resultEl.textContent="Gagal: "+(e.message||String(e));}
+ finally{button.disabled=false;button.textContent=original;}
+}
+$("todayOrdersByStatus").addEventListener("click",e=>{const b=e.target.closest("button[data-shopee-action]");if(b)checkShopeeLogistics(b)});
 $("connectDutakita").onclick=()=>connectShopee("dutakita");$("connectSuperjitu").onclick=()=>connectShopee("superjitu");$("syncDutakita").onclick=()=>syncShopeeOrders("dutakita");$("syncSuperjitu").onclick=()=>syncShopeeOrders("superjitu");$("refreshShopeeStatus").onclick=loadShopeeStatus;syncMainCatalog();render();preview();
 </script></body></html>
