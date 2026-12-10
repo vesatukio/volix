@@ -304,7 +304,7 @@ function summarizeOrder(items){
  const extra=active.reduce((n,i)=>n+(Number(i.ads)||0)+(Number(i.other)||0),0);
  const feeEstimate=active.reduce((n,i)=>n+["discount","admin","service","ship","tax"].reduce((a,k)=>a+(Number(i[k])||0),0),0);
  const profit=payoutKnown?payout-modal-packing-extra:omzet-modal-packing-feeEstimate-extra;
- return {items:active,omzet,modal,packing,payoutKnown,payout,profit,feeEstimate};
+ return {items,rows:active,omzet,modal,packing,payoutKnown,payout,profit,feeEstimate};
 }
 function renderTodayOrders(){
  const d=today(),source=db.orders.filter(o=>String(o.date||"").slice(0,10)===d),map=new Map();
@@ -321,7 +321,7 @@ function renderTodayOrders(){
   const shipAction=String(o.status||"").toUpperCase()==="READY_TO_SHIP"?'<button type="button" data-shopee-action="shipping_parameter" data-store="'+esc(o.store)+'" data-order="'+esc(o.number)+'" data-result="simple-ship-'+gi+'-'+idx+'">Cek pengiriman</button>':(['PROCESSED','READY_TO_PICK','SHIPPED','TO_CONFIRM_RECEIVE','COMPLETED','TERKIRIM','DALAM PENGIRIMAN'].includes(String(o.status||"").toUpperCase())?'<button type="button" data-shopee-action="tracking" data-store="'+esc(o.store)+'" data-order="'+esc(o.number)+'" data-result="simple-ship-'+gi+'-'+idx+'">Cek resi</button>':"");
   return '<article class="simple-order"><div class="simple-order-top"><b>'+esc(o.store.toUpperCase())+'</b><span>#'+esc(o.number)+'</span><em>'+esc(statusLabel(o.status))+'</em></div>'+product+'<div class="simple-order-bottom"><span>Omzet '+money(o.omzet)+'</span><span>Modal '+money(o.modal)+'</span><span>Packing '+money(o.packing)+'</span><strong>Est. laba '+money(o.profit)+'</strong></div><details class="simple-more"><summary>Rincian</summary><div>Dana diterima: <b>'+(o.payoutKnown?money(o.payout):"Belum tersedia")+'</b><br>Resi: <b>'+esc(track||"Belum tersedia")+'</b><br>'+ (o.payoutKnown?'Laba dihitung dari Dana diterima − modal − packing.':'Laba masih estimasi dari omzet − modal − packing.')+'</div>'+shipAction+'<div class="shipping-result" id="simple-ship-'+gi+'-'+idx+'"></div></details></article>';
  }).join("")+'</div></details>').join("");
- const active=list.filter(o=>o.items.length),total=active.reduce((n,o)=>n+o.omzet,0),cost=active.reduce((n,o)=>n+o.modal,0),packing=active.reduce((n,o)=>n+o.packing,0),payout=active.filter(o=>o.payoutKnown).reduce((n,o)=>n+o.payout,0),profit=active.reduce((n,o)=>n+o.profit,0),paid=active.filter(o=>o.payoutKnown).length;
+ const active=list.filter(o=>o.rows.length),total=active.reduce((n,o)=>n+o.omzet,0),cost=active.reduce((n,o)=>n+o.modal,0),packing=active.reduce((n,o)=>n+o.packing,0),payout=active.filter(o=>o.payoutKnown).reduce((n,o)=>n+o.payout,0),profit=active.reduce((n,o)=>n+o.profit,0),paid=active.filter(o=>o.payoutKnown).length;
  el.innerHTML+='<div class="simple-totals"><b>'+active.length+' pesanan hari ini</b><div><span>Omzet '+money(total)+'</span><span>Modal '+money(cost)+'</span><span>Packing '+money(packing)+'</span></div><strong>Laba '+money(profit)+'</strong><small>Dana diterima '+money(payout)+' · '+paid+'/'+active.length+' pesanan tersedia</small></div>';
 }
 function statusRank(s){const v=String(s||"").trim().toUpperCase();if(v.includes("CANCEL")||v.includes("BATAL"))return 5;if(v.includes("RETURN"))return 4;if(v.includes("COMPLET")||v.includes("DELIVER")||v.includes("DITERIMA")||v.includes("SELESAI"))return 3;if(v.includes("SHIP")||v.includes("KIRIM")||v.includes("TRANSIT")||v.includes("TERKIRIM"))return 2;if(v.includes("PROCES")||v.includes("DIPROSES"))return 1;return 0}
