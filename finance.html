@@ -277,7 +277,8 @@ async function syncShopeeOrders(store,silent=false){
    if(existing.length)updated++;
   }
   save();render();msg.textContent="Selesai. Baris produk masuk: "+added+"; pesanan diperbarui: "+updated+"; dilewati karena sudah tercatat manual/CSV: "+skipped+".";
-  alert("Sinkron Shopee "+store+" selesai.\nBaris produk masuk: "+added+"\nPesanan diperbarui: "+updated+"\nDilewati (sudah ada dari impor/catatan): "+skipped+"\n\nCatatan: biaya marketplace dan Dana Diterima belum termasuk. Cocokkan biaya dari laporan penyelesaian Shopee sebelum menganggap laba sebagai final.");
+  if(!silent)   alert("Sinkron Shopee "+store+" selesai.\nBaris produk masuk: "+added+"\nPesanan diperbarui: "+updated+"\nDilewati (sudah ada dari impor/catatan): "+skipped+"\n\nCatatan: biaya marketplace dan Dana Diterima belum termasuk. Cocokkan biaya dari laporan penyelesaian Shopee sebelum menganggap laba sebagai final.");
+  return true;
  }catch(e){msg.textContent="Gagal mengambil pesanan: "+(e.message||e);return false;}
  finally{btn.disabled=false;btn.textContent="Sinkronkan";}
 }
