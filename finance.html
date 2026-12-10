@@ -106,6 +106,34 @@ th{background:#eff4ff}
  .order-finance b{font-size:12px}
 }
 
+
+/* DAFTAR PESANAN RINCI */
+.order-status-group{margin:18px 0 22px}
+.order-status-group h4{display:flex;align-items:center;gap:7px;margin:0 0 9px;padding:10px 12px;border-radius:10px;background:#eaf1ff;color:#203d72;font-size:14px}
+.order-status-group h4 b{color:#4338ca}
+.order-list{display:flex;flex-direction:column;gap:8px}
+.order-row{background:#fff;border:1px solid #dfe7f2;border-radius:12px;padding:13px 14px;box-shadow:0 2px 8px #1e3a5f08}
+.order-row-title{display:flex;justify-content:space-between;gap:8px;align-items:center;color:#273e68;font-size:11px}
+.order-row-title span{background:#e0f2fe;color:#075985;border-radius:20px;padding:4px 8px;font-weight:700}
+.order-row-number{font-size:12px;color:#64748b;margin:5px 0 9px}
+.order-product{display:grid;grid-template-columns:minmax(90px,1fr) minmax(100px,2fr) auto;gap:8px;padding:7px 0;border-top:1px dashed #e5eaf2;font-size:12px;align-items:center}
+.order-product span{color:#64748b}.order-product small{color:#64748b;text-align:right}
+.order-row-meta{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #edf1f6;font-size:11px;color:#64748b}
+.order-row-meta b{color:#334155;text-align:right;overflow-wrap:anywhere}.order-row-meta em{font-style:normal;color:#b45309}
+.order-row-finance{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:6px}
+.order-row-finance>div{background:#f5f8fc;border-radius:8px;padding:8px;min-width:0}
+.order-row-finance small{display:block;font-size:10px;color:#64748b;margin-bottom:4px}
+.order-row-finance b{font-size:12px;color:#1e293b;overflow-wrap:anywhere}
+.order-row-finance .order-row-profit{grid-column:span 4;background:#eafaf1;display:flex;justify-content:space-between;align-items:center}
+.order-row-profit b{font-size:17px;color:#047857}
+.order-total{background:linear-gradient(135deg,#eaf2ff,#e9fbf2);border:1px solid #cddff5;border-radius:14px;padding:14px;margin-top:18px}
+.order-total h4{margin:0 0 8px;color:#203d72;font-size:13px}
+.order-total>div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #d8e5f3;font-size:12px}
+.order-total>div b{font-variant-numeric:tabular-nums;text-align:right}
+.order-total .order-total-profit{border:0;color:#047857;font-weight:800;font-size:13px}
+.order-total-profit b{font-size:18px;color:#047857}
+@media(max-width:600px){.order-row{padding:11px}.order-row-finance{grid-template-columns:repeat(2,minmax(0,1fr))}.order-row-finance .order-row-profit{grid-column:span 2}.order-product{grid-template-columns:1fr auto}.order-product span{grid-column:1/-1;grid-row:2}.order-product small{grid-column:2;grid-row:1}.order-row-title{font-size:10px}}
+
 </style></head><body>
 <header class="top"><b>VOLIX FINANCE · MULTI TOKO</b><div class="top-actions"><span id="cloudStatus" class="hint" style="color:#e5efff">Belum tersinkron</span><span id="authUser" class="hint" style="color:#e5efff"></span><button id="logoutBtn" type="button" hidden>Keluar</button><a href="./index.html">← Kembali ke Volix</a></div></header>
 <section id="authScreen" class="auth-screen"><h2>Masuk Volix Finance</h2><p class="hint">Gunakan akun Supabase untuk membuka data keuangan.</p><form id="loginForm"><label for="loginEmail">Email</label><input id="loginEmail" type="email" value="vesatukio@gmail.com" autocomplete="username" required><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" required><button id="loginBtn" class="primary" type="submit">Masuk</button></form><div id="authMsg" class="auth-msg" role="status"></div></section>
@@ -200,19 +228,43 @@ function findSku(code,store="dutakita"){let key=String(code||"").trim().toUpperC
 function orderCalc(o){if(String(o.status||"").toLowerCase().includes("batal"))return {sales:0,modal:0,fees:0,profit:0};let matched=findSku(o.code,o.store||"dutakita"),unitModal=matched?Number(matched.cost)||0:Number(o.modal)||0,modal=(Number(o.qty)||0)*unitModal,fees=["discount","admin","service","ship","tax","ads","packing","other"].reduce((a,k)=>a+(Number(o[k])||0),0),hasPayout=o.payout!==""&&o.payout!=null,sales=hasPayout?(Number(o.payout)||0):(Number(o.qty)||0)*(Number(o.price)||0),profit=hasPayout?sales-modal-(Number(o.packing)||0)-(Number(o.ads)||0)-(Number(o.other)||0):sales-modal-fees;return {sales,modal,fees,profit}}
 function statusLabel(s){const v=String(s||"").toUpperCase();const labels={UNPAID:"Belum bayar",READY_TO_SHIP:"Perlu proses",PROCESSED:"Telah diproses",SHIPPED:"Terkirim",TO_CONFIRM_RECEIVE:"Dalam pengiriman",COMPLETED:"Diterima",CANCELLED:"Dibatalkan",TO_RETURN:"Return",IN_RETURN:"Dalam pengembalian",RETURNED:"Dikembalikan"};return labels[v]||s||"Belum diketahui"}
 function renderTodayOrders(){
- const d=today(),todayRows=db.orders.filter(o=>o.date===d),groups=[
-  ["Perlu proses",["READY_TO_SHIP","UNPAID","PENDING"]],
-  ["Telah diproses",["PROCESSED","READY_TO_PICK"]],
-  ["Terkirim",["SHIPPED","TO_CONFIRM_RECEIVE","COMPLETED_DELIVERY"]],
-  ["Diterima",["COMPLETED"]],
-  ["Return / pengembalian",["TO_RETURN","IN_RETURN","RETURNED","RETURN_REQUESTED"]],
-  ["Dibatalkan",["CANCELLED","IN_CANCEL","CANCELED"]]
+ const d=today(),todayRows=db.orders.filter(o=>String(o.date||"").slice(0,10)===d),groups=[
+  ["Perlu proses",["READY_TO_SHIP","UNPAID","PENDING","PERLU PROSES","BELUM BAYAR"]],
+  ["Telah diproses",["PROCESSED","READY_TO_PICK","TELAH DIPROSES","DIPROSES"]],
+  ["Dalam proses kirim",["SHIPPED","TO_CONFIRM_RECEIVE","COMPLETED_DELIVERY","IN_TRANSIT","TERKIRIM","DALAM PENGIRIMAN","DALAM PROSES KIRIM"]],
+  ["Diterima",["COMPLETED","DELIVERED","DITERIMA","SELESAI"]],
+  ["Return / pengembalian",["TO_RETURN","IN_RETURN","RETURNED","RETURN_REQUESTED","RETURN"]],
+  ["Dibatalkan",["CANCELLED","IN_CANCEL","CANCELED","DIBATALKAN","BATAL"]]
  ];
- const statusGroup=s=>{s=String(s||"").toUpperCase();if(groups[5][1].includes(s)||s.includes("BATAL")||s.includes("CANCEL"))return 5;if(groups[4][1].includes(s)||s.includes("RETURN"))return 4;if(groups[3][1].includes(s)||s.includes("SELESAI")||s==="COMPLETED")return 3;if(groups[2][1].includes(s)||s.includes("SHIP")||s.includes("KIRIM"))return 2;if(groups[1][1].includes(s)||s.includes("PROCES"))return 1;return 0};
- const map=new Map();todayRows.forEach(o=>{const key=(o.store||"dutakita")+"|"+o.number;if(!map.has(key))map.set(key,{store:o.store||"dutakita",number:o.number,date:o.date,status:o.status||"Belum diketahui",items:[],total:0});const x=map.get(key);x.items.push(o);x.total+=(Number(o.qty)||0)*(Number(o.price)||0);if(statusGroup(o.status)>statusGroup(x.status))x.status=o.status||x.status});
+ const statusGroup=s=>{const v=String(s||"").trim().toUpperCase();for(let i=0;i<groups.length;i++){if(groups[i][1].includes(v))return i}if(v.includes("CANCEL")||v.includes("BATAL"))return 5;if(v.includes("RETURN"))return 4;if(v.includes("COMPLET")||v.includes("DELIVER")||v.includes("DITERIMA")||v.includes("SELESAI"))return 3;if(v.includes("SHIP")||v.includes("KIRIM")||v.includes("TRANSIT")||v.includes("TERKIRIM"))return 2;if(v.includes("PROCES")||v.includes("DIPROSES"))return 1;return 0};
+ const map=new Map();
+ todayRows.forEach(o=>{const key=(o.store||"dutakita")+"|"+String(o.number||o.id);if(!map.has(key))map.set(key,{store:o.store||"dutakita",number:o.number||o.id,date:o.date,status:o.status||"",items:[]});const x=map.get(key);x.items.push(o);if(statusGroup(o.status)>statusGroup(x.status))x.status=o.status||x.status});
  const list=[...map.values()].sort((a,b)=>String(b.number).localeCompare(String(a.number)));
  const el=$("todayOrdersByStatus");if(!el)return;
- el.innerHTML=groups.map(([label],idx)=>{const rows=list.filter(o=>statusGroup(o.status)===idx);return '<h4>'+label+' ('+rows.length+')</h4>'+(rows.length?'<div class="order-cards">'+rows.map(o=>{const calcs=o.items.map(orderCalc),known=o.items.every(i=>i.payout!==""&&i.payout!=null),payout=known?o.items.reduce((a,i)=>a+(Number(i.payout)||0),0):null,packing=o.items.length?Math.max(...o.items.map(i=>Number(i.packing)||0)):0,profit=calcs.reduce((a,x)=>a+x.profit,0)+o.items.reduce((a,i)=>a+(Number(i.packing)||0),0)-packing;return '<article class="order-card"><div class="order-card-head"><span class="store-tag">'+esc(o.store.toUpperCase())+'</span><span class="status-tag">'+esc(statusLabel(o.status))+'</span></div><div class="order-no">Pesanan #'+esc(o.number)+'</div><div class="product-name">'+esc(o.items.map(i=>i.code||i.name).join(", "))+'</div><div class="order-meta">Resi: '+esc(o.items.map(i=>i.tracking||i.tracking_number||"—").filter(x=>x!=="—").join(", ")||"Belum tersedia")+'<br>Omzet produk: '+fmt(o.total)+'</div><div class="order-finance"><div class="payout"><small>Dana diterima</small><b>'+(known?fmt(payout):"Belum diisi")+'</b></div><div><small>Packing</small><b>'+fmt(packing)+'</b></div><div class="profit"><small>LABA BERSIH</small><b>'+fmt(profit)+'</b></div></div></article>'}).join("")+'</div>':'<div class="empty-card">Belum ada pesanan pada status ini.</div>')}).join("");
+ const money=n=>fmt(Math.round(Number(n)||0));
+ const rowsFor=list.map(o=>{
+  const omzet=o.items.reduce((n,i)=>n+(Number(i.qty)||0)*(Number(i.price)||0),0);
+  const modal=o.items.reduce((n,i)=>{const sku=findSku(i.code,o.store);return n+(Number(i.qty)||0)*(sku?Number(sku.cost)||0:Number(i.modal)||0)},0);
+  const packing=o.items.reduce((n,i)=>n+(Number(i.packing)||0),0);
+  const payoutKnown=o.items.every(i=>i.payout!==""&&i.payout!=null);
+  const payout=payoutKnown?o.items.reduce((n,i)=>n+(Number(i.payout)||0),0):null;
+  const laba=(payoutKnown?payout:omzet)-modal-packing;
+  const tracking=[...new Set(o.items.map(i=>i.tracking||i.tracking_number||"").filter(Boolean))].join(", ");
+  return {o,omzet,modal,packing,payoutKnown,payout,laba,tracking};
+ });
+ const totalOmzet=rowsFor.reduce((n,x)=>n+x.omzet,0),totalModal=rowsFor.reduce((n,x)=>n+x.modal,0),totalPacking=rowsFor.reduce((n,x)=>n+x.packing,0);
+ const paidRows=rowsFor.filter(x=>x.payoutKnown),totalPayout=paidRows.reduce((n,x)=>n+x.payout,0);
+ el.innerHTML=groups.map(([label],idx)=>{
+  const rows=rowsFor.filter(x=>statusGroup(x.o.status)===idx);
+  return '<section class="order-status-group"><h4>'+label+' <b>('+rows.length+')</b></h4>'+
+   (rows.length?'<div class="order-list">'+rows.map(x=>{
+    const o=x.o,products=o.items.map(i=>'<div class="order-product"><b>'+esc(i.code||i.name||"Produk")+'</b><span>'+esc(i.name||"")+'</span><small>'+Number(i.qty||0)+' × '+money(i.price)+'</small></div>').join("");
+    return '<article class="order-row"><div class="order-row-title"><b>'+esc(String(o.store).toUpperCase())+'</b><span>'+esc(statusLabel(o.status))+'</span></div><div class="order-row-number">Pesanan #'+esc(o.number)+'</div>'+products+
+     '<div class="order-row-meta"><span>Resi</span><b>'+(x.tracking?esc(x.tracking):'<em>Belum tersedia dari Shopee</em>')+'</b></div>'+
+     '<div class="order-row-finance"><div><small>Omzet produk</small><b>'+money(x.omzet)+'</b></div><div><small>Total modal</small><b>'+money(x.modal)+'</b></div><div><small>Dana diterima</small><b>'+(x.payoutKnown?money(x.payout):'Belum diambil dari Shopee')+'</b></div><div><small>Packing</small><b>'+money(x.packing)+'</b></div><div class="order-row-profit"><small>'+(x.payoutKnown?'LABA BERSIH':'ESTIMASI LABA (belum ada Dana Diterima)')+'</small><b>'+money(x.laba)+'</b></div></div></article>';
+   }).join("")+'</div>':'<div class="empty-card">Belum ada pesanan pada status ini.</div>')+'</section>';
+ }).join("")+
+ '<section class="order-total"><h4>REKAP PESANAN HARI INI</h4><div><span>Jumlah pesanan</span><b>'+rowsFor.length+'</b></div><div><span>Total omzet produk</span><b>'+money(totalOmzet)+'</b></div><div><span>Total modal barang</span><b>'+money(totalModal)+'</b></div><div><span>Total packing</span><b>'+money(totalPacking)+'</b></div><div><span>Total Dana Diterima Shopee</span><b>'+money(totalPayout)+(paidRows.length<rowsFor.length?' · '+paidRows.length+'/'+rowsFor.length+' pesanan terisi':'')+'</b></div><div class="order-total-profit"><span>Estimasi laba / laba bersih</span><b>'+money(rowsFor.reduce((n,x)=>n+x.laba,0))+'</b></div><p class="hint">Laba final dihitung dari Dana Diterima Shopee − total modal − packing. Untuk pesanan yang Dana Diterima-nya belum tersedia, angka laba masih estimasi dari omzet produk − modal − packing.</p></section>';
 }
 function renderPeriodSummary(){
  const now=new Date(),d=today(),yesterday=new Date(now.getTime()-86400000).toLocaleDateString("en-CA"),weekStart=new Date(now);
