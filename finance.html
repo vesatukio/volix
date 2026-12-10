@@ -226,6 +226,19 @@ const SUPABASE_URL="https://cnoqhoyrkzdiscyvhpek.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_2seFSBXGfjrmMRD9kaJO5Q_70VqoUHY";
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const authScreen=document.getElementById("authScreen"),appShell=document.getElementById("appShell"),authMsg=document.getElementById("authMsg"),loginForm=document.getElementById("loginForm"),loginBtn=document.getElementById("loginBtn"),logoutBtn=document.getElementById("logoutBtn"),authUser=document.getElementById("authUser"),cloudStatus=document.getElementById("cloudStatus");
+document.getElementById("forgotPasswordBtn").addEventListener("click",async function(){
+ const email=document.getElementById("loginEmail").value.trim();
+ const btn=this;
+ if(!email){authMsg.textContent="Isi email akun Volix terlebih dahulu.";document.getElementById("loginEmail").focus();return;}
+ btn.disabled=true;btn.textContent="Mengirim tautan...";authMsg.textContent="Meminta tautan reset password...";
+ try{
+  const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:"https://vesatukio.github.io/volix/finance.html"});
+  if(error)throw error;
+  authMsg.textContent="Permintaan reset berhasil. Periksa Kotak Masuk dan Spam email akun Volix.";
+ }catch(err){authMsg.textContent="Gagal mengirim tautan reset: "+(err.message||"Coba muat ulang halaman.");}
+ finally{btn.disabled=false;btn.textContent="Lupa password? Kirim tautan reset ke email";}
+});
+
 let cloudUserId=null,cloudReady=false,cloudSaveTimer=null,activeLoad=0;loginForm.hidden=true;document.getElementById("forgotPasswordBtn").hidden=true;authMsg.textContent="Memeriksa sesi akun...";
 function showAuthShell(session){authUser.textContent=session?(session.user.email||"Akun aktif"):"";logoutBtn.hidden=!session;authScreen.hidden=!!session;appShell.hidden=!session;}
 function mergeRows(remote,local,keyFn){const map=new Map();[...(Array.isArray(remote)?remote:[]),...(Array.isArray(local)?local:[])].forEach(row=>map.set(keyFn(row),row));return [...map.values()];}
@@ -239,7 +252,6 @@ const remote=data?.payload||{skus:[],orders:[],aliases:[]};db={skus:mergeRows(re
 cloudReady=true;authScreen.hidden=true;loginForm.hidden=false;appShell.hidden=false;authMsg.textContent="";render();const ok=await syncCloudNow();if(!ok)cloudStatus.textContent="Belum tersinkron";loadShopeeStatus();
 }
 loginForm.addEventListener("submit",async e=>{e.preventDefault();authMsg.textContent="Sedang memeriksa email dan password...";loginBtn.disabled=true;loginBtn.textContent="Memeriksa...";try{const {data,error}=await sb.auth.signInWithPassword({email:document.getElementById("loginEmail").value.trim(),password:document.getElementById("loginPassword").value});if(error)throw error;document.getElementById("loginPassword").value="";authMsg.textContent="Login berhasil. Memuat data keuangan...";await activateSession(data.session);}catch(err){authMsg.textContent="Login gagal: "+(err.message||"Periksa email dan password.");}finally{loginBtn.disabled=false;loginBtn.textContent="Masuk";}});
-$("forgotPasswordBtn").addEventListener("click",async()=>{const email=document.getElementById("loginEmail").value.trim();if(!email){authMsg.textContent="Isi email akun Volix terlebih dahulu.";document.getElementById("loginEmail").focus();return;}const btn=$("forgotPasswordBtn");btn.disabled=true;btn.textContent="Mengirim tautan...";authMsg.textContent="Meminta tautan reset password...";try{const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(error)throw error;authMsg.textContent="Jika email terdaftar, tautan reset password sudah dikirim. Periksa Kotak Masuk dan Spam."; }catch(err){authMsg.textContent="Gagal mengirim tautan reset: "+(err.message||"Coba lagi.");}finally{btn.disabled=false;btn.textContent="Lupa password? Kirim tautan reset ke email";}});
 window.addEventListener("error",e=>{if(authScreen&&!authScreen.hidden&&authMsg)authMsg.textContent="Halaman mengalami kendala: "+(e.message||"JavaScript tidak berjalan. Muat ulang halaman.");});
 logoutBtn.addEventListener("click",async()=>{logoutBtn.disabled=true;const {error}=await sb.auth.signOut();logoutBtn.disabled=false;if(error){alert("Gagal keluar: "+error.message);return;}await activateSession(null);});
 sb.auth.onAuthStateChange((event,session)=>{if(event==="INITIAL_SESSION"||event==="SIGNED_OUT")setTimeout(()=>activateSession(session),0);});
