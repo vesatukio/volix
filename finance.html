@@ -4,7 +4,109 @@
 :root{font-family:Inter,system-ui,Arial,sans-serif;color:#18263d;background:#f4f7fb}*{box-sizing:border-box}body{margin:0}.top{background:#102b54;color:#fff;padding:15px max(16px,calc((100% - 1180px)/2));display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.top a{color:#fff}.wrap{max-width:1180px;margin:auto;padding:18px}.hero{background:linear-gradient(120deg,#102b54,#2865b5);color:#fff;padding:26px;border-radius:18px;margin-bottom:16px;box-shadow:0 10px 28px #173c701c}.hero h1{margin:0 0 5px}.hero p{margin:0;color:#dce8ff}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tabs button,.btn,button{border:0;border-radius:8px;padding:10px 13px;font:inherit;font-weight:700;cursor:pointer;background:#e5ebf5;color:#17345f}.tabs button.active,.primary{background:#174b91;color:#fff}.danger{background:#fee4e2;color:#a3221b}.panel,.metric{background:#fff;border:1px solid #e2e9f2;border-radius:15px;padding:17px;margin:12px 0;box-shadow:0 4px 16px #17243a08}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.period-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.period-card{border:1px solid #e2e9f2;border-radius:12px;padding:12px;background:#fbfcfe}.period-card b{display:block;margin-bottom:7px;color:#294467}.period-card strong{display:block;font-size:17px;margin:4px 0}.period-card small{color:#667085}@media(max-width:760px){.period-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}.metric span{font-size:12px;color:#667085}.metric strong{display:block;font-size:clamp(18px,2.4vw,25px);margin-top:5px;overflow-wrap:anywhere}.green{color:#087443}.red{color:#b42318}.formgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.field label{display:block;font-size:12px;font-weight:700;color:#536176}.field input,.field select{width:100%;margin-top:5px;padding:10px;border:1px solid #c8d2e0;border-radius:7px;font:inherit;background:white}.wide{grid-column:span 2}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.hint{font-size:12px;color:#667085;line-height:1.5}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:800px}th,td{text-align:left;padding:9px;border-bottom:1px solid #e5eaf1;font-size:12px;white-space:nowrap}th{background:#eef2f8;color:#294467}.empty{text-align:center;color:#788397;padding:18px}.hide{display:none}.pill{font-size:11px;background:#e8f1ff;color:#174b91;border-radius:20px;padding:3px 8px}.profitbox{background:#f1f7ff;border-radius:8px;padding:12px;margin-top:12px}.profitbox b{font-size:20px}.alert{background:#fff7df;border:1px solid #f1d68b;padding:11px;border-radius:9px;font-size:12px;line-height:1.5}.filelabel{display:inline-block}.filelabel input{display:none}@media(max-width:760px){.wrap{padding:10px}.metrics{grid-template-columns:repeat(2,1fr)}.formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.wide{grid-column:span 2}}@media(max-width:390px){.formgrid{grid-template-columns:1fr}.wide{grid-column:auto}}
 
 .auth-screen{max-width:460px;margin:42px auto;padding:22px;background:#fff;border:1px solid #e2e9f2;border-radius:16px;box-shadow:0 8px 28px #17243a12}.auth-screen h2{margin-top:0;color:#17345f}.auth-screen label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px}.auth-screen input{width:100%;padding:12px;border:1px solid #c8d2e0;border-radius:8px;font:inherit}.auth-screen button{width:100%;margin-top:14px}.auth-msg{font-size:13px;color:#667085;min-height:20px;margin-top:10px}.top-actions{display:flex;align-items:center;gap:10px}.top-actions button{background:#fff;color:#17345f;padding:8px 12px}
-.store-connect{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}.store-connect .panel{margin:0}.store-connect button{margin:5px 5px 0 0}.api-state{font-size:12px;color:#536176;margin:7px 0}.api-note{font-size:12px;line-height:1.5;color:#795400;background:#fff7df;border:1px solid #f1d68b;border-radius:8px;padding:10px;margin-top:10px}@media(max-width:650px){.store-connect{grid-template-columns:1fr}}</style></head><body>
+.store-connect{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}.store-connect .panel{margin:0}.store-connect button{margin:5px 5px 0 0}.api-state{font-size:12px;color:#536176;margin:7px 0}.api-note{font-size:12px;line-height:1.5;color:#795400;background:#fff7df;border:1px solid #f1d68b;border-radius:8px;padding:10px;margin-top:10px}@media(max-width:650px){.store-connect{grid-template-columns:1fr}}
+/* VOLIX FINANCE MOBILE REDESIGN */
+:root{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#17243b;background:#f3f6fc}
+body{background:#f3f6fc;padding-bottom:24px}
+.top{background:linear-gradient(110deg,#172554,#2563eb 70%,#06b6d4);padding:13px max(16px,calc((100% - 1180px)/2));box-shadow:0 5px 20px #173b7a25}
+.top b{font-size:14px;letter-spacing:.5px}.top-actions{flex-wrap:wrap}.top-actions a{font-size:12px;text-decoration:none}
+.wrap{max-width:1120px;padding:18px 20px 36px}
+.hero{position:relative;overflow:hidden;background:linear-gradient(125deg,#4f46e5 0%,#2563eb 52%,#0891b2 100%);border:0;border-radius:24px;padding:25px 24px;margin:8px 0 18px;box-shadow:0 12px 28px #3159bd30}
+.hero:after{content:"";position:absolute;width:190px;height:190px;border-radius:50%;background:#ffffff16;right:-45px;top:-70px}
+.hero h1{font-size:clamp(23px,4vw,32px);letter-spacing:-.7px}.hero p{font-size:13px;max-width:520px;line-height:1.6}
+.panel{border:1px solid #e7ecf5;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 5px 18px #243b6410}
+.panel h3{font-size:17px;margin:0 0 12px;color:#1e3153}
+.metrics{gap:12px;margin:12px 0}
+.metric{border:0;border-radius:17px;padding:16px;min-height:104px;box-shadow:0 7px 18px #203a6414;position:relative;overflow:hidden}
+.metric:after{content:"";position:absolute;width:75px;height:75px;border-radius:50%;background:#ffffff30;right:-22px;bottom:-30px}
+.metrics:first-of-type .metric:nth-child(1){background:linear-gradient(135deg,#dbeafe,#bfdbfe);color:#1e40af}
+.metrics:first-of-type .metric:nth-child(2){background:linear-gradient(135deg,#ffedd5,#fed7aa);color:#9a3412}
+.metrics:first-of-type .metric:nth-child(3){background:linear-gradient(135deg,#dcfce7,#a7f3d0);color:#065f46}
+.metrics:first-of-type .metric:nth-child(4){background:linear-gradient(135deg,#f3e8ff,#ddd6fe);color:#6b21a8}
+.metrics:nth-of-type(2) .metric:nth-child(1){background:#e0f2fe;color:#075985}
+.metrics:nth-of-type(2) .metric:nth-child(2){background:#fce7f3;color:#9d174d}
+.metrics:nth-of-type(2) .metric:nth-child(3){background:#e0e7ff;color:#3730a3}
+.metrics:nth-of-type(2) .metric:nth-child(4){background:#fef3c7;color:#92400e}
+.metric span{font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.45px;color:inherit;opacity:.8}
+.metric strong{font-size:clamp(18px,2.4vw,25px);margin-top:10px;color:inherit}
+.period-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.period-card{border:0;border-radius:14px;padding:14px;background:linear-gradient(145deg,#eff6ff,#f8fafc);box-shadow:inset 0 0 0 1px #dbeafe}
+.period-card:nth-child(2){background:linear-gradient(145deg,#fff7ed,#ffedd5)}
+.period-card:nth-child(3){background:linear-gradient(145deg,#f0fdf4,#dcfce7)}
+.period-card:nth-child(4){background:linear-gradient(145deg,#faf5ff,#f3e8ff)}
+.period-card b{font-size:13px;color:#243b63}.period-card strong{font-size:19px;color:#172554}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;background:#e8eef9;padding:7px;border-radius:16px;position:sticky;top:8px;z-index:20}
+.tabs button{border-radius:11px;background:transparent;padding:11px 7px;font-size:12px;min-width:0}
+.tabs button.active{background:linear-gradient(120deg,#4338ca,#2563eb);color:white;box-shadow:0 4px 10px #2549a833}
+button,.btn{border-radius:11px;padding:11px 15px;transition:transform .15s,box-shadow .15s}
+button:active{transform:scale(.98)}
+.primary{background:linear-gradient(120deg,#4338ca,#2563eb);box-shadow:0 4px 10px #2549a82b}
+.store-connect .panel{border-radius:15px;background:linear-gradient(145deg,#f8fbff,#eef5ff);border:1px solid #dce8fb}
+.store-connect .panel:nth-child(2){background:linear-gradient(145deg,#fff8fb,#fce7f3);border-color:#f7d6e8}
+.store-connect .panel>b{font-size:16px}
+.api-note,.alert{border-radius:13px;line-height:1.6}
+.field label{font-size:12px;color:#41516b}
+.field input,.field select,.auth-screen input,textarea{border:1px solid #d5deec;border-radius:11px;padding:12px;min-height:44px;background:#fbfdff}
+.field input:focus,.field select:focus,textarea:focus{outline:3px solid #bfdbfe;border-color:#3b82f6}
+.formgrid{gap:13px}
+.profitbox{background:linear-gradient(120deg,#ecfdf5,#d1fae5);border:1px solid #a7f3d0;border-radius:14px;padding:16px;color:#065f46}
+.profitbox b{font-size:25px}
+.tablewrap{border-radius:12px}
+th{background:#eff4ff}
+.pill{background:#dbeafe;color:#1d4ed8;padding:5px 9px;font-weight:800}
+#todayOrdersByStatus h4{display:flex;align-items:center;gap:8px;margin:20px 0 9px;font-size:14px;color:#243b63}
+#todayOrdersByStatus h4:before{content:"";width:8px;height:8px;border-radius:50%;background:#3b82f6}
+.order-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.order-card{background:#fff;border:1px solid #e4eaf4;border-radius:15px;padding:14px;box-shadow:0 4px 12px #203a640b;min-width:0}
+.order-card-head{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:10px}
+.order-card .store-tag{font-size:10px;font-weight:800;letter-spacing:.5px;padding:5px 8px;border-radius:20px;background:#e0e7ff;color:#3730a3}
+.order-card .order-no{font-size:12px;color:#64748b;overflow-wrap:anywhere}
+.order-card .product-name{font-weight:800;font-size:14px;color:#1e293b;margin:7px 0}
+.order-card .status-tag{display:inline-block;border-radius:20px;background:#dcfce7;color:#166534;padding:5px 9px;font-size:11px;font-weight:800}
+.order-card .order-meta{font-size:11px;color:#64748b;line-height:1.6;margin:8px 0}
+.order-finance{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.order-finance div{background:#f8fafc;border-radius:10px;padding:9px;min-width:0}
+.order-finance small{display:block;color:#64748b;font-size:10px;margin-bottom:3px}
+.order-finance b{font-size:13px;overflow-wrap:anywhere}
+.order-finance .profit{grid-column:span 2;background:#ecfdf5;color:#047857}
+.order-finance .payout{background:#eff6ff;color:#1d4ed8}
+.empty-card{background:#f8fafc;border:1px dashed #cbd5e1;border-radius:12px;padding:14px;color:#64748b;font-size:12px}
+.auth-screen{margin:32px auto;border-radius:20px;padding:24px}
+.auth-screen h2{font-size:24px}
+@media(max-width:760px){
+ body{padding-bottom:88px}
+ .top{padding:11px 14px;gap:7px}.top>b{font-size:12px}.top-actions{gap:7px}.top-actions #authUser{display:none}.top-actions button{padding:7px 9px;font-size:11px}
+ .wrap{padding:10px 12px 24px}
+ .hero{padding:21px 18px;border-radius:19px;margin:5px 0 13px}.hero h1{font-size:24px}.hero p{font-size:12px}
+ .metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .metric{min-height:94px;padding:13px;border-radius:14px}.metric strong{font-size:18px;overflow-wrap:anywhere}
+ .period-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.period-card{padding:11px}.period-card strong{font-size:17px}
+ .panel{padding:14px;border-radius:15px;margin:11px 0}
+ .tabs{position:fixed;top:auto;bottom:8px;left:8px;right:8px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin:0;padding:6px;border-radius:17px;background:#172554;box-shadow:0 8px 28px #0f172a55}
+ .tabs button{color:#dbeafe;padding:9px 2px 8px;font-size:10px;line-height:1.2;border-radius:11px;white-space:normal}
+ .tabs button.active{background:linear-gradient(140deg,#818cf8,#2563eb);color:white}
+ .store-connect{grid-template-columns:1fr;gap:8px}.store-connect .panel{padding:13px}
+ .store-connect button{font-size:12px;padding:9px 10px}
+ .formgrid{grid-template-columns:1fr;gap:11px}.wide{grid-column:auto}
+ .field input,.field select{font-size:16px;min-height:46px}
+ .actions{display:grid;grid-template-columns:1fr 1fr}.actions button,.actions .btn{width:100%;text-align:center;font-size:12px}
+ .order-cards{grid-template-columns:1fr}
+ .order-card{padding:13px}
+ .tablewrap{margin:0 -2px}
+ table{min-width:720px}
+ #recent{font-size:11px}
+ .alert{font-size:11px}
+ #shopeeApiPanel h3{font-size:16px}
+ .auth-screen{margin:20px 12px;padding:20px}
+}
+@media(max-width:360px){
+ .wrap{padding-left:9px;padding-right:9px}
+ .metric{padding:11px}.metric strong{font-size:16px}
+ .tabs button{font-size:9px}
+ .order-finance b{font-size:12px}
+}
+
+</style></head><body>
 <header class="top"><b>VOLIX FINANCE · MULTI TOKO</b><div class="top-actions"><span id="cloudStatus" class="hint" style="color:#e5efff">Belum tersinkron</span><span id="authUser" class="hint" style="color:#e5efff"></span><button id="logoutBtn" type="button" hidden>Keluar</button><a href="./index.html">← Kembali ke Volix</a></div></header>
 <section id="authScreen" class="auth-screen"><h2>Masuk Volix Finance</h2><p class="hint">Gunakan akun Supabase untuk membuka data keuangan.</p><form id="loginForm"><label for="loginEmail">Email</label><input id="loginEmail" type="email" value="vesatukio@gmail.com" autocomplete="username" required><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" required><button id="loginBtn" class="primary" type="submit">Masuk</button></form><div id="authMsg" class="auth-msg" role="status"></div></section>
 <main class="wrap" id="appShell" hidden><section class="hero"><h1>Keuangan Shopee</h1><p>Satu dashboard untuk Dutakita dan Superjitu — laporan gabungan maupun per toko.</p></section>
@@ -12,7 +114,7 @@
 <div class="panel"><b>Dutakita</b><div class="api-state" id="statusDutakita">Belum diperiksa</div><button class="primary" type="button" id="connectDutakita">Hubungkan Shopee</button><button type="button" id="syncDutakita">Ambil Pesanan</button></div>
 <div class="panel"><b>Superjitu</b><div class="api-state" id="statusSuperjitu">Belum diperiksa</div><button class="primary" type="button" id="connectSuperjitu">Hubungkan Shopee</button><button type="button" id="syncSuperjitu">Ambil Pesanan</button></div>
 </div><div class="field" style="max-width:240px"><label>Rentang pesanan<select id="shopeeRange"><option value="7">7 hari terakhir</option><option value="30" selected>30 hari terakhir</option><option value="90">90 hari terakhir</option></select></label></div><div class="api-note"><b>Catatan perhitungan:</b> API pesanan mengambil status, SKU, jumlah, dan harga produk. Biaya marketplace serta Dana Diterima/Final Amount belum diambil dari API pesanan ini. Karena itu laba yang tampil masih perkiraan sebelum biaya marketplace. Packing Rp500 dikenakan sekali per nomor pesanan.</div><div class="api-state" id="shopeeApiMessage" role="status"></div><button type="button" id="refreshShopeeStatus">Periksa koneksi</button></div>\n<div class="alert"><b>Catatan:</b> data keuangan disimpan di browser dan disinkronkan ke akun Supabase agar dapat dibuka dari perangkat lain. Impor laporan Shopee untuk memasukkan transaksi. Jika memakai Dana Diterima / Final Amount, biaya marketplace yang sudah dipotong jangan dimasukkan lagi. Packing default Rp500 per pesanan.</div>
-<nav class="tabs"><button class="active" data-tab="dashboard">Ringkasan</button><button data-tab="orders">Catat Pesanan</button><button data-tab="sku">Modal SKU</button><button data-tab="history">Semua Pesanan</button><button data-tab="backup">Impor & Cadangan</button></nav>
+<nav class="tabs"><button class="active" data-tab="dashboard">⌂<br>Ringkasan</button><button data-tab="orders">＋<br>Input</button><button data-tab="sku">▦<br>Modal SKU</button><button data-tab="history">▤<br>Pesanan</button><button data-tab="backup">⇧<br>Data</button></nav>
 <section id="dashboard"><div class="metrics"><div class="metric"><span>Omzet tercatat</span><strong id="mSales">Rp0</strong></div><div class="metric"><span>Modal + biaya</span><strong id="mCost">Rp0</strong></div><div class="metric"><span>Laba bersih</span><strong id="mProfit">Rp0</strong></div><div class="metric"><span>Jumlah pesanan</span><strong id="mCount">0</strong></div></div><div class="metrics"><div class="metric"><span>Laba Dutakita</span><strong id="dProfit">Rp0</strong></div><div class="metric"><span>Laba Superjitu</span><strong id="sProfit">Rp0</strong></div><div class="metric"><span>Pesanan Dutakita</span><strong id="dCount">0</strong></div><div class="metric"><span>Pesanan Superjitu</span><strong id="sCount">0</strong></div></div><div class="panel"><h3>Penghasilan berdasarkan waktu</h3><div class="period-grid" id="periodSummary"></div><p class="hint">Sumber: seluruh pesanan yang tersimpan dari API Shopee, impor CSV, atau catatan manual. Jika Dana Diterima belum diisi, angka memakai harga jual × jumlah (omzet perkiraan), bukan uang cair aktual. Laba masih perkiraan bila biaya marketplace belum dicatat.</p></div><div class="panel"><h3>Daftar pesanan hari ini</h3><p class="hint">Dikelompokkan berdasarkan status terbaru yang tersimpan di Volix.</p><div id="todayOrdersByStatus"></div></div><div class="panel"><div class="formgrid"><div class="field"><label>Periode laporan<input type="month" id="period"></label></div><div class="field"><label>Tampilkan toko<select id="storeFilter"><option value="all">Gabungan kedua toko</option><option value="dutakita">Dutakita</option><option value="superjitu">Superjitu</option></select></label></div></div><h3>Ringkasan perhitungan</h3><p class="hint">Laba bersih = penjualan setelah diskon toko − modal barang − biaya admin − biaya layanan − ongkir ditanggung toko − iklan − packing − biaya lain.</p></div><div class="panel"><h3>Pesanan terbaru</h3><div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Toko</th><th>No. pesanan</th><th>Omzet</th><th>Modal</th><th>Biaya</th><th>Laba bersih</th></tr></thead><tbody id="recent"></tbody></table></div></div></section>
 <section id="orders" class="hide"><div class="panel"><h3 id="orderTitle">＋ Catat pesanan Dutakita</h3><form id="orderForm"><input type="hidden" id="editOrder"><div class="formgrid">
 <div class="field"><label>Toko<select id="oStore"><option value="dutakita">Dutakita</option><option value="superjitu">Superjitu</option></select></label></div><div class="field"><label>Tanggal<input type="date" id="oDate" required></label></div><div class="field"><label>Nomor pesanan Shopee<input id="oNumber" required placeholder="Nomor pesanan"></label></div><div class="field"><label>SKU produk<select id="oSku"></select></label></div><div class="field"><label>Nama produk (jika SKU belum ada)<input id="oName" placeholder="Nama produk"></label></div>
@@ -110,7 +212,7 @@ function renderTodayOrders(){
  const map=new Map();todayRows.forEach(o=>{const key=(o.store||"dutakita")+"|"+o.number;if(!map.has(key))map.set(key,{store:o.store||"dutakita",number:o.number,date:o.date,status:o.status||"Belum diketahui",items:[],total:0});const x=map.get(key);x.items.push(o);x.total+=(Number(o.qty)||0)*(Number(o.price)||0);if(statusGroup(o.status)>statusGroup(x.status))x.status=o.status||x.status});
  const list=[...map.values()].sort((a,b)=>String(b.number).localeCompare(String(a.number)));
  const el=$("todayOrdersByStatus");if(!el)return;
- el.innerHTML=groups.map(([label],idx)=>{const rows=list.filter(o=>statusGroup(o.status)===idx);return '<h4>'+label+' ('+rows.length+' pesanan)</h4>'+(rows.length?'<div class="tablewrap"><table><thead><tr><th>Toko</th><th>No. pesanan</th><th>SKU / produk</th><th>Status</th><th>Nomor resi</th><th>Omzet</th><th>Dana diterima</th><th>Packing</th><th>Laba bersih</th></tr></thead><tbody>'+rows.map(o=>{const calcs=o.items.map(orderCalc),known=o.items.every(i=>i.payout!==""&&i.payout!=null),payout=known?o.items.reduce((a,i)=>a+(Number(i.payout)||0),0):null,packing=o.items.length?Math.max(...o.items.map(i=>Number(i.packing)||0)):0,profit=calcs.reduce((a,x)=>a+x.profit,0)+o.items.reduce((a,i)=>a+(Number(i.packing)||0),0)-packing;return '<tr><td>'+esc(o.store.toUpperCase())+'</td><td>'+esc(o.number)+'</td><td>'+esc(o.items.map(i=>i.code||i.name).join(", "))+'</td><td>'+esc(statusLabel(o.status))+'</td><td>'+esc(o.items.map(i=>i.tracking||i.tracking_number||'—').filter(x=>x!=='—').join(', ')||'—')+'</td><td>'+fmt(o.total)+'</td><td>'+(known?fmt(payout):'Belum diisi')+'</td><td>'+fmt(packing)+'</td><td><b>'+fmt(profit)+'</b></td></tr>'}).join("")+'</tbody></table></div>':'<p class="hint">Tidak ada pesanan.</p>')}).join("");
+ el.innerHTML=groups.map(([label],idx)=>{const rows=list.filter(o=>statusGroup(o.status)===idx);return '<h4>'+label+' ('+rows.length+')</h4>'+(rows.length?'<div class="order-cards">'+rows.map(o=>{const calcs=o.items.map(orderCalc),known=o.items.every(i=>i.payout!==""&&i.payout!=null),payout=known?o.items.reduce((a,i)=>a+(Number(i.payout)||0),0):null,packing=o.items.length?Math.max(...o.items.map(i=>Number(i.packing)||0)):0,profit=calcs.reduce((a,x)=>a+x.profit,0)+o.items.reduce((a,i)=>a+(Number(i.packing)||0),0)-packing;return '<article class="order-card"><div class="order-card-head"><span class="store-tag">'+esc(o.store.toUpperCase())+'</span><span class="status-tag">'+esc(statusLabel(o.status))+'</span></div><div class="order-no">Pesanan #'+esc(o.number)+'</div><div class="product-name">'+esc(o.items.map(i=>i.code||i.name).join(", "))+'</div><div class="order-meta">Resi: '+esc(o.items.map(i=>i.tracking||i.tracking_number||"—").filter(x=>x!=="—").join(", ")||"Belum tersedia")+'<br>Omzet produk: '+fmt(o.total)+'</div><div class="order-finance"><div class="payout"><small>Dana diterima</small><b>'+(known?fmt(payout):"Belum diisi")+'</b></div><div><small>Packing</small><b>'+fmt(packing)+'</b></div><div class="profit"><small>LABA BERSIH</small><b>'+fmt(profit)+'</b></div></div></article>'}).join("")+'</div>':'<div class="empty-card">Belum ada pesanan pada status ini.</div>')}).join("");
 }
 function renderPeriodSummary(){
  const now=new Date(),d=today(),yesterday=new Date(now.getTime()-86400000).toLocaleDateString("en-CA"),weekStart=new Date(now);
