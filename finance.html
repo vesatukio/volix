@@ -225,6 +225,7 @@ async function syncShopeeOrders(store){
 }
 function syncMainCatalog(){try{let products=JSON.parse(localStorage.getItem('volix_stopkontak_v1')||'null');if(!Array.isArray(products))return;products.forEach(p=>{if(!p||!p.sku)return;let code=String(p.sku).trim().toUpperCase(),cost=Number(p.meters||0)*Number(p.cable||0)+Number(p.socket||0)+Number(p.jack||0),entry={code,name:p.name||code,cost,price:p.price==null?0:Number(p.price)||0,source:'catalog'};let i=db.skus.findIndex(x=>(x.store||"dutakita")==="dutakita"&&String(x.code||'').trim().toUpperCase()===code);if(i>=0)db.skus[i]={...db.skus[i],...entry};else db.skus.push({...entry,store:"dutakita"})});save()}catch(e){}}
 function findSku(code,store="dutakita"){let key=String(code||"").trim().toUpperCase();let exact=db.skus.find(x=>x.store===store&&String(x.code||"").trim().toUpperCase()===key);if(exact)return exact;let alias=db.aliases.find(x=>x.store===store&&String(x.code||"").trim().toUpperCase()===key);if(alias)return db.skus.find(x=>x.store===store&&String(x.code||"").trim().toUpperCase()===String(alias.target||"").trim().toUpperCase())||null;return null}
+function findSkuForOrder(o,store){const direct=findSku(o.code,store);if(direct)return direct;const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim().replace(/\\s+/g," ");const name=norm(o.name);if(!name)return null;return db.skus.find(x=>x.store===store&&norm(x.name)===name)||null}
 function orderCalc(o){if(String(o.status||"").toLowerCase().includes("batal"))return {sales:0,modal:0,fees:0,profit:0};let matched=findSku(o.code,o.store||"dutakita"),unitModal=matched?Number(matched.cost)||0:Number(o.modal)||0,modal=(Number(o.qty)||0)*unitModal,fees=["discount","admin","service","ship","tax","ads","packing","other"].reduce((a,k)=>a+(Number(o[k])||0),0),hasPayout=o.payout!==""&&o.payout!=null,sales=hasPayout?(Number(o.payout)||0):(Number(o.qty)||0)*(Number(o.price)||0),profit=hasPayout?sales-modal-(Number(o.packing)||0)-(Number(o.ads)||0)-(Number(o.other)||0):sales-modal-fees;return {sales,modal,fees,profit}}
 function statusLabel(s){const v=String(s||"").toUpperCase();const labels={UNPAID:"Belum bayar",READY_TO_SHIP:"Perlu proses",PROCESSED:"Telah diproses",SHIPPED:"Terkirim",TO_CONFIRM_RECEIVE:"Dalam pengiriman",COMPLETED:"Diterima",CANCELLED:"Dibatalkan",TO_RETURN:"Return",IN_RETURN:"Dalam pengembalian",RETURNED:"Dikembalikan"};return labels[v]||s||"Belum diketahui"}
 function renderTodayOrders(){
@@ -244,13 +245,13 @@ function renderTodayOrders(){
  const money=n=>fmt(Math.round(Number(n)||0));
  const rowsFor=list.map(o=>{
   const omzet=o.items.reduce((n,i)=>n+(Number(i.qty)||0)*(Number(i.price)||0),0);
-  const modal=o.items.reduce((n,i)=>{const sku=findSku(i.code,o.store);return n+(Number(i.qty)||0)*(sku?Number(sku.cost)||0:Number(i.modal)||0)},0);
+  const modal=o.items.reduce((n,i)=>{const sku=findSkuForOrder(i,o.store);return n+(Number(i.qty)||0)*(sku?Number(sku.cost)||0:Number(i.modal)||0)},0);
   const packing=o.items.reduce((n,i)=>n+(Number(i.packing)||0),0);
   const payoutKnown=o.items.every(i=>i.payout!==""&&i.payout!=null);
   const payout=payoutKnown?o.items.reduce((n,i)=>n+(Number(i.payout)||0),0):null;
-  const laba=(payoutKnown?payout:omzet)-modal-packing;
+  const laba=(payoutKnown?payout:omzet)-modal-packing;const labaPct=(payoutKnown?payout:omzet)>0?laba/(payoutKnown?payout:omzet)*100:0;
   const tracking=[...new Set(o.items.map(i=>i.tracking||i.tracking_number||"").filter(Boolean))].join(", ");
-  return {o,omzet,modal,packing,payoutKnown,payout,laba,tracking};
+  return {o,omzet,modal,packing,payoutKnown,payout,laba,labaPct,tracking};
  });
  const totalOmzet=rowsFor.reduce((n,x)=>n+x.omzet,0),totalModal=rowsFor.reduce((n,x)=>n+x.modal,0),totalPacking=rowsFor.reduce((n,x)=>n+x.packing,0);
  const paidRows=rowsFor.filter(x=>x.payoutKnown),totalPayout=paidRows.reduce((n,x)=>n+x.payout,0);
