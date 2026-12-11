@@ -426,11 +426,13 @@ function renderTodayOrders(){
  source.forEach(o=>{const key=(o.store||"dutakita")+"|"+String(o.number||o.id);if(!map.has(key))map.set(key,{store:o.store||"dutakita",number:o.number||o.id,status:o.status||"",items:[]});const x=map.get(key);x.items.push(o);if(statusRank(o.status)>statusRank(x.status))x.status=o.status||x.status});
  const list=[...map.values()].map(o=>({...o,...summarizeOrder(o.items)})).sort((a,b)=>String(b.number).localeCompare(String(a.number)));
  const el=$("todayOrdersByStatus");if(!el)return;
- const countReady=list.filter(o=>["READY_TO_SHIP","READY_TO_SHIP_CONFIRM"].includes(String(o.status||"").toUpperCase())).length;
- const countProcessed=list.filter(o=>["PROCESSED","READY_TO_PICK"].includes(String(o.status||"").toUpperCase())).length;
- const countShipped=list.filter(o=>["SHIPPED","TO_CONFIRM_RECEIVE","DELIVERED","COMPLETED"].includes(String(o.status||"").toUpperCase())).length;
- const countUnpaid=list.filter(o=>String(o.status||"").toUpperCase()==="UNPAID").length;
- const statusStrip='<div class="status-counts"><div><small>Perlu diproses</small><b>'+countReady+'</b></div><div><small>Sudah diproses</small><b>'+countProcessed+'</b></div><div><small>Dikirim / diterima</small><b>'+countShipped+'</b></div></div>'+(countUnpaid?'<div class="hint" style="margin:5px 2px">Belum dibayar: '+countUnpaid+' pesanan</div>':'');
+ const currentMap=new Map();
+ db.orders.filter(o=>storeFilter==="all"||(o.store||"dutakita")===storeFilter).forEach(o=>{const key=(o.store||"dutakita")+"|"+String(o.number||o.id);if(!currentMap.has(key))currentMap.set(key,{status:o.status||""});else if(statusRank(o.status)>statusRank(currentMap.get(key).status))currentMap.get(key).status=o.status||currentMap.get(key).status});
+ const currentOrders=[...currentMap.values()];
+ const countPending=currentOrders.filter(o=>["READY_TO_SHIP","READY_TO_SHIP_CONFIRM","PROCESSED","READY_TO_PICK"].includes(String(o.status||"").toUpperCase())).length;
+ const countShipped=currentOrders.filter(o=>["SHIPPED","TO_CONFIRM_RECEIVE","DELIVERED","COMPLETED"].includes(String(o.status||"").toUpperCase())).length;
+ const countUnpaid=currentOrders.filter(o=>String(o.status||"").toUpperCase()==="UNPAID").length;
+ const statusStrip='<div class="status-counts"><div><small>Masih diproses · belum dikirim</small><b>'+countPending+'</b></div><div><small>Dikirim / diterima</small><b>'+countShipped+'</b></div></div>'+(countUnpaid?'<div class="hint" style="margin:5px 2px">Belum dibayar: '+countUnpaid+' pesanan</div>':'');
  const groups=[["Perlu proses",0],["Telah diproses",1],["Dalam proses kirim",2],["Diterima",3],["Return",4],["Dibatalkan",5]];
  const money=n=>fmt(Math.round(Number(n)||0));
  const visibleGroups=groups.map(([label,idx])=>({label,rows:list.filter(o=>statusRank(o.status)===idx)})).filter(g=>g.rows.length);
