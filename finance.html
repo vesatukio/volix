@@ -429,10 +429,11 @@ function renderTodayOrders(){
  const currentMap=new Map();
  db.orders.filter(o=>storeFilter==="all"||(o.store||"dutakita")===storeFilter).forEach(o=>{const key=(o.store||"dutakita")+"|"+String(o.number||o.id);if(!currentMap.has(key))currentMap.set(key,{status:o.status||""});else if(statusRank(o.status)>statusRank(currentMap.get(key).status))currentMap.get(key).status=o.status||currentMap.get(key).status});
  const currentOrders=[...currentMap.values()];
- const countPending=currentOrders.filter(o=>{const v=String(o.status||"").toUpperCase();return !["UNPAID","READY_TO_SHIP","READY_TO_SHIP_CONFIRM","PROCESSED","READY_TO_PICK","SHIPPED","TO_CONFIRM_RECEIVE","DELIVERED","COMPLETED","CANCELLED","CANCELED","RETURNED","TO_RETURN","IN_RETURN"].includes(v)}).length;
- const countProcessed=currentOrders.filter(o=>["PROCESSED","READY_TO_PICK"].includes(String(o.status||"").toUpperCase())).length;
- const countShipped=currentOrders.filter(o=>["SHIPPED","TO_CONFIRM_RECEIVE"].includes(String(o.status||"").toUpperCase())).length;
- const countReceived=currentOrders.filter(o=>["DELIVERED","COMPLETED"].includes(String(o.status||"").toUpperCase())).length;
+ const bucket=statusBucket;
+ const countPending=currentOrders.filter(o=>bucket(o.status)===0).length;
+ const countProcessed=currentOrders.filter(o=>bucket(o.status)===1).length;
+ const countShipped=currentOrders.filter(o=>bucket(o.status)===2).length;
+ const countReceived=currentOrders.filter(o=>bucket(o.status)===3).length;
  const countUnpaid=currentOrders.filter(o=>String(o.status||"").toUpperCase()==="UNPAID").length;
  const statusStrip='<div class="status-counts"><div><small>Perlu proses</small><b>'+countPending+'</b></div><div><small>Telah diproses</small><b>'+countProcessed+'</b></div><div><small>Dalam proses kirim</small><b>'+countShipped+'</b></div><div><small>Diterima</small><b>'+countReceived+'</b></div></div>'+(countUnpaid?'<div class="hint" style="margin:5px 2px">Belum dibayar: '+countUnpaid+' pesanan</div>':'');
  const groups=[["Perlu proses",0],["Telah diproses",1],["Dalam proses kirim",2],["Diterima",3],["Return",4],["Dibatalkan",5]];
@@ -448,7 +449,8 @@ function renderTodayOrders(){
  const active=list.filter(o=>o.rows.length),total=active.reduce((n,o)=>n+o.omzet,0),cost=active.reduce((n,o)=>n+o.modal,0),adminFees=active.reduce((n,o)=>n+o.adminFees,0),packing=active.reduce((n,o)=>n+o.packing,0),payout=active.filter(o=>o.payoutKnown).reduce((n,o)=>n+o.payout,0),profit=active.reduce((n,o)=>n+o.profit,0),paid=active.filter(o=>o.payoutKnown).length;
  el.innerHTML+='<div class="simple-totals"><b>'+active.length+' pesanan · '+(period==="today"?"Hari ini":period==="week"?"Minggu ini":period==="month"?"Bulan ini":period==="last_month"?"Bulan lalu":period==="three_months"?"3 bulan terakhir":"Semua data")+'</b><div><span>Omzet '+money(total)+'</span><span>Modal '+money(cost)+'</span><span>Biaya Shopee (admin, layanan, pajak) '+money(adminFees)+'</span></div><div><span>Estimasi Penghasilan Shopee '+money(payout)+' ('+paid+'/'+active.length+')</span><span>Packing '+money(packing)+'</span></div><strong>'+(paid===active.length?'Laba bersih ':'Estimasi laba ')+money(profit)+'</strong></div>';
 }
-function statusRank(s){const v=String(s||"").trim().toUpperCase();if(v.includes("CANCEL")||v.includes("BATAL"))return 5;if(v.includes("RETURN"))return 4;if(v.includes("COMPLET")||v.includes("DELIVER")||v.includes("DITERIMA")||v.includes("SELESAI"))return 3;if(v.includes("SHIP")||v.includes("KIRIM")||v.includes("TRANSIT")||v.includes("TERKIRIM"))return 2;if(v.includes("PROCES")||v.includes("DIPROSES")||v==="READY_TO_PICK")return 1;return 0}
+function statusBucket(s){const v=String(s||"").trim().toUpperCase();if(["READY_TO_SHIP","READY_TO_SHIP_CONFIRM"].includes(v))return 0;if(["PROCESSED","READY_TO_PICK"].includes(v))return 1;if(["SHIPPED","TO_CONFIRM_RECEIVE","IN_TRANSIT","DELIVERED_TO_BUYER"].includes(v))return 2;if(["COMPLETED","DELIVERED"].includes(v))return 3;if(["TO_RETURN","IN_RETURN","RETURNED","RETURN_REQUESTED","RETURN_PENDING","RETURNED_TO_SELLER"].includes(v))return 4;if(["CANCELLED","CANCELED","IN_CANCEL","FAILED"].includes(v))return 5;return -1}
+function statusRank(s){return statusBucket(s)}
 function renderPeriodSummary(){
  const now=new Date(),d=today(),weekStart=new Date(now.getFullYear(),now.getMonth(),now.getDate());weekStart.setDate(weekStart.getDate()-((weekStart.getDay()+6)%7));const weekKey=weekStart.toLocaleDateString("en-CA"),monthKey=d.slice(0,7),prevKey=new Date(now.getFullYear(),now.getMonth()-1,1).toLocaleDateString("en-CA").slice(0,7),threeStart=new Date(now.getFullYear(),now.getMonth()-2,1).toLocaleDateString("en-CA");
  const periods=[["Hari ini",o=>String(o.date||"").slice(0,10)===d],["Minggu ini",o=>{const x=String(o.date||"").slice(0,10);return x>=weekKey&&x<=d}],["Bulan ini",o=>String(o.date||"").slice(0,7)===monthKey],["Bulan lalu",o=>String(o.date||"").slice(0,7)===prevKey],["3 bulan terakhir",o=>{const x=String(o.date||"").slice(0,10);return x>=threeStart&&x<=d}]],el=$("periodSummary");
