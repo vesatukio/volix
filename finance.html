@@ -272,7 +272,109 @@ body{background:#f3f5f9;color:#172033}
 
 /* DROPDOWN REPORT + ORDER STATUS COUNTS */
 .status-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:7px 0 10px}.status-counts>div{background:#f7f9fc;border:1px solid #e8edf4;border-radius:10px;padding:9px 7px;text-align:center;min-width:0}.status-counts small{display:block;color:#64748b;font-size:10px;line-height:1.3}.status-counts b{display:block;color:#1d3f83;font-size:20px;margin-top:3px}@media(max-width:380px){.status-counts{gap:4px}.status-counts>div{padding:8px 4px}.status-counts small{font-size:9px}.status-counts b{font-size:18px}}
-@media(max-width:760px){.wrap{padding:10px 10px 100px}.top{padding:12px}.hero{padding:18px;border-radius:16px}.wallet-metrics{grid-template-columns:1fr 1fr;gap:8px}.wallet-balance{grid-column:1/-1;background:linear-gradient(135deg,#123b70,#2675c8);color:white;border:0}.wallet-balance span,.wallet-balance small{color:#e4efff}.wallet-balance strong{font-size:30px;color:white}.metric{padding:13px;margin:5px 0;border-radius:13px}.tabs{position:fixed;z-index:50;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));margin:0;padding:7px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;background:rgba(15,39,73,.96);border:1px solid #31577f;border-radius:18px;box-shadow:0 8px 28px #0b23444a;backdrop-filter:blur(12px)}.tabs button{padding:8px 2px;min-width:0;border-radius:12px;background:transparent;color:#dceaff;font-size:10px;line-height:1.25}.tabs button.active{background:linear-gradient(135deg,#31a5e8,#3d6de0);color:white;box-shadow:0 3px 10px #0003}.status-counts{grid-template-columns:repeat(2,minmax(0,1fr))}.period-grid{grid-template-columns:1fr}.period-card{padding:14px}.panel{padding:13px;border-radius:14px}.top-actions{gap:6px}.top-actions a{font-size:12px}}</style></head><body>
+@media(max-width:760px){.wrap{padding:10px 10px 100px}.top{padding:12px}.hero{padding:18px;border-radius:16px}.wallet-metrics{grid-template-columns:1fr 1fr;gap:8px}.wallet-balance{grid-column:1/-1;background:linear-gradient(135deg,#123b70,#2675c8);color:white;border:0}.wallet-balance span,.wallet-balance small{color:#e4efff}.wallet-balance strong{font-size:30px;color:white}.metric{padding:13px;margin:5px 0;border-radius:13px}.tabs{position:fixed;z-index:50;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));margin:0;padding:7px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;background:rgba(15,39,73,.96);border:1px solid #31577f;border-radius:18px;box-shadow:0 8px 28px #0b23444a;backdrop-filter:blur(12px)}.tabs button{padding:8px 2px;min-width:0;border-radius:12px;background:transparent;color:#dceaff;font-size:10px;line-height:1.25}.tabs button.active{background:linear-gradient(135deg,#31a5e8,#3d6de0);color:white;box-shadow:0 3px 10px #0003}.status-counts{grid-template-columns:repeat(2,minmax(0,1fr))}.period-grid{grid-template-columns:1fr}.period-card{padding:14px}.panel{padding:13px;border-radius:14px}.top-actions{gap:6px}.top-actions a{font-size:12px}}
+/* VOLIX FINANCE · VISUAL POLISH 2026 */
+:root{color-scheme:light;--vx-ink:#172033;--vx-muted:#718096;--vx-line:#e7edf5;--vx-bg:#f5f7fb;--vx-blue:#3867e8;--vx-teal:#079b8a;--vx-purple:#7656d8;--vx-orange:#e88a36;--vx-red:#dc5661}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 10% 0%,#eaf1ff 0,transparent 34%),var(--vx-bg);color:var(--vx-ink);-webkit-font-smoothing:antialiased}
+.top{background:rgba(20,35,65,.96);backdrop-filter:blur(14px);padding-top:14px;padding-bottom:14px;border-bottom:1px solid #ffffff16}
+.top>b{display:flex;align-items:center;gap:10px;font-size:14px;letter-spacing:.7px}
+.top>b:before{content:"V";display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:linear-gradient(145deg,#6d8dff,#27c6b2);color:#fff;font-size:16px;font-weight:900;box-shadow:0 4px 12px #0003}
+.top-actions a{color:#dce8ff;text-decoration:none;padding:8px 11px;border-radius:10px;background:#ffffff12}
+.top-actions a:hover{background:#ffffff22}
+.wrap{max-width:1160px;padding-top:22px}
+.hero{background:linear-gradient(115deg,#1e3264 0%,#345ed0 58%,#16a6a2 120%);border-radius:22px;padding:25px 28px;box-shadow:0 15px 35px #263d7926}
+.hero h1{font-weight:800;letter-spacing:-1px}
+.hero p{color:#dce8ff}
+#shopeeApiPanel{background:linear-gradient(145deg,#fff,#f7faff);border:1px solid #e0e9f6;box-shadow:0 8px 24px #263d790b}
+.connect-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.connect-head>b{font-size:15px;color:#24365c}
+.store-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 13px;background:#f5f8ff;border:1px solid #e6edfb;border-radius:13px}
+.store-line:nth-child(2){background:#fff7f2;border-color:#f9e8dc}
+.store-line>b{min-width:90px;font-size:13px;color:#263b62}
+.store-line .api-state{margin:0;flex:1}
+.connect-add{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.sync-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tabs{background:#e9eef8;border:1px solid #e0e7f2;border-radius:16px;padding:6px;box-shadow:0 5px 16px #223b650c}
+.tabs button{font-size:12px;font-weight:750;color:#596982;min-height:42px;border-radius:11px;transition:all .18s ease}
+.tabs button:hover{background:#fff;color:#2c4f9a}
+.tabs button.active{background:linear-gradient(135deg,#315de0,#5a7cf1);color:#fff;box-shadow:0 5px 13px #315de044}
+.panel{border:1px solid var(--vx-line);border-radius:18px;background:rgba(255,255,255,.96);box-shadow:0 6px 20px #20385c0a;padding:19px}
+.panel h3{display:flex;align-items:center;gap:9px;color:#263653;font-size:16px;font-weight:800;letter-spacing:-.2px}
+.panel h3:before{content:"";width:4px;height:17px;border-radius:5px;background:linear-gradient(#6486f4,#28b6a7)}
+.metrics{gap:12px}
+.metric{border-radius:17px;box-shadow:0 6px 18px #243b640d;transition:transform .18s,box-shadow .18s}
+.metric:hover{transform:translateY(-2px);box-shadow:0 10px 22px #243b6416}
+.wallet-balance{background:linear-gradient(125deg,#1d3978,#386ce0 72%,#2d9dba)!important;color:#fff!important}
+.wallet-balance span,.wallet-balance small{color:#e2eaff!important}
+.wallet-balance strong{font-size:clamp(28px,3vw,36px)!important;letter-spacing:-1px}
+#dashboard>.metrics:nth-of-type(2) .metric{background:#fff;border:1px solid var(--vx-line);color:#25334d}
+#dashboard>.metrics:nth-of-type(2) .metric:nth-child(1){border-top:3px solid #13a77c}
+#dashboard>.metrics:nth-of-type(2) .metric:nth-child(2){border-top:3px solid #4d7be8}
+#dashboard>.metrics:nth-of-type(2) .metric:nth-child(3){border-top:3px solid #e5a044}
+#dashboard>.metrics:nth-of-type(2) .metric:nth-child(4){border-top:3px solid #9169db}
+#dashboard>.metrics:nth-of-type(2) .metric span{color:#738198}
+#dashboard>.metrics:nth-of-type(2) .metric strong{color:#25334d}
+.period-card{border-radius:15px;box-shadow:inset 0 0 0 1px #dce7fa}
+.sales-trend{padding:12px 4px 4px}
+.order-row,.order-card{border-radius:14px;border-color:#e6ecf5;box-shadow:0 4px 14px #263d7909;transition:transform .16s,box-shadow .16s}
+.order-row:hover,.order-card:hover{transform:translateY(-1px);box-shadow:0 8px 18px #263d7914}
+button,.btn{border-radius:11px;font-size:12px;font-weight:750;letter-spacing:.05px;min-height:39px;box-shadow:0 2px 5px #182b490d;transition:background .16s,transform .16s,box-shadow .16s,filter .16s}
+button:hover,.btn:hover{filter:brightness(1.04);box-shadow:0 5px 12px #182b4918}
+button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #9db7ff;outline-offset:2px}
+button:active{transform:translateY(1px) scale(.985)}
+button:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
+button.primary,.primary{background:linear-gradient(135deg,#3868e8,#557ef2);color:#fff;box-shadow:0 4px 10px #3868e833}
+button.secondary,.secondary{background:#eeeaff;color:#6247c5}
+button.danger,.danger,#clearShopeeData{background:#fff0f0;color:#c33f4d;border:1px solid #ffd9dc}
+#syncDutakita,#syncSuperjitu{background:#e3f5ff;color:#0879a8;border:1px solid #c6eafa}
+#connectDutakita,#connectSuperjitu{background:#eee9ff;color:#6447c7;border:1px solid #ddd3ff}
+#syncAllNow{background:linear-gradient(135deg,#079b8a,#16b8a4);color:#fff;box-shadow:0 4px 10px #079b8a33}
+#refreshShopeeStatus{background:#edf2f8;color:#52627b}
+#addShopeeStore{background:#fff1df;color:#a65b12;border:1px solid #f8dfbd}
+#clearShopeeData{margin-left:auto}
+#orderForm button[type=submit],#skuForm button[type=submit],#aliasForm button[type=submit],#loginBtn,#saveNewPasswordBtn{background:linear-gradient(135deg,#0c9c82,#20b89b);color:white;box-shadow:0 4px 10px #0c9c8230}
+#clearOrder,#clearSku{background:#edf1f7;color:#52627b}
+#exportOrders,#backupJson,#template{background:#e8edff;color:#3d58b7}
+#pasteShopee{background:#fff0df;color:#a65b12}
+.filelabel{background:#e7f6ef;color:#16805f;border:1px solid #c9ebdc;padding:10px 14px}
+#forgotPasswordBtn{background:#f1edff;color:#6c50c7}
+.field input,.field select,.auth-screen input,textarea,select{border:1px solid #dce4ef;border-radius:11px;background:#fbfcff;color:#27364f}
+.field input:hover,.field select:hover,.auth-screen input:hover,textarea:hover{border-color:#b9c9e2}
+.auth-screen{background:linear-gradient(150deg,#fff,#f7f9ff);border:1px solid #e3eaf5;box-shadow:0 18px 48px #20385c16}
+.auth-screen h2{color:#263d70;letter-spacing:-.5px}
+.auth-screen button{min-height:45px}
+.tablewrap{border:1px solid #e7edf5;border-radius:13px}
+table{border-collapse:separate;border-spacing:0}
+th{background:#f0f4fb;color:#465a7a;font-size:11px;text-transform:uppercase;letter-spacing:.35px}
+td{color:#34435c}
+tbody tr:hover td{background:#f8faff}
+.pill{font-weight:800}
+.alert,.api-note{box-shadow:0 3px 10px #805a1010}
+@media(min-width:761px){
+ .tabs{position:sticky;top:10px;z-index:25;backdrop-filter:blur(12px)}
+ #dashboard>.metrics:first-child{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #dashboard>.metrics:first-child .wallet-balance{grid-column:span 4}
+ #dashboard>.metrics:nth-of-type(2){grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ .top{border-radius:0}
+ .hero{padding:21px 19px}
+ .panel{padding:15px}
+ .connect-add button,.sync-actions button{flex:1}
+ #clearShopeeData{margin-left:0}
+ .tabs{background:rgba(25,42,76,.97);border:1px solid #314b79;box-shadow:0 10px 28px #0c1e3e55}
+ .tabs button{color:#dce7ff}
+ .tabs button:hover{background:#ffffff14;color:white}
+ .tabs button.active{background:linear-gradient(135deg,#31b6a5,#3e75ee);box-shadow:0 4px 12px #0003}
+ .wallet-balance strong{font-size:29px!important}
+ .store-line{gap:6px}
+ .store-line>b{min-width:75px}
+ .store-line .api-state{flex-basis:calc(100% - 90px)}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+</style></head><body>
 <header class="top"><b>VOLIX FINANCE · MULTI TOKO</b><div class="top-actions"><span id="cloudStatus" class="hint" style="color:#e5efff">Belum tersinkron</span><span id="authUser" class="hint" style="color:#e5efff"></span><button id="logoutBtn" type="button" hidden>Keluar</button><a href="./index.html">← Kembali ke Volix</a></div></header>
 <section id="authScreen" class="auth-screen"><h2>Masuk Volix Finance</h2><p class="hint">Gunakan akun Supabase untuk membuka data keuangan.</p><form id="loginForm"><label for="loginEmail">Email</label><input id="loginEmail" type="email" value="vesatukio@gmail.com" autocomplete="username" required><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" required><button id="loginBtn" class="primary" type="submit">Masuk</button></form><form id="recoveryForm" hidden><label for="newPassword">Password baru</label><input id="newPassword" type="password" minlength="6" autocomplete="new-password" required><label for="confirmPassword">Ulangi password baru</label><input id="confirmPassword" type="password" minlength="6" autocomplete="new-password" required><button id="saveNewPasswordBtn" class="primary" type="submit">Simpan password baru</button></form><button id="forgotPasswordBtn" type="button" class="secondary">Lupa password? Kirim tautan reset ke email</button><div id="authMsg" class="auth-msg" role="status" aria-live="polite">Masukkan password akun Volix Finance, lalu tekan Masuk.</div></section>
 <main class="wrap" id="appShell" hidden><section class="hero"><h1>Volix Finance</h1><p>Keuangan Dutakita + Superjitu</p></section>
