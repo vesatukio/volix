@@ -390,7 +390,10 @@ async function syncShopeeOrders(store,silent=false){
    if(existing.length)updated++;
   }
   save();render();msg.textContent="Selesai. Baris produk masuk: "+added+"; pesanan diperbarui: "+updated+"; dilewati karena sudah tercatat manual/CSV: "+skipped+".";
-  const financeOrders=[...grouped.values()].filter(rows=>rows.some(o=>o.finance_status==="available")).length;\n  const financeUnavailable=[...grouped.values()].filter(rows=>rows.some(o=>o.finance_status==="unavailable")).length;\n  msg.textContent+=" Rincian keuangan terbaca: "+financeOrders+" pesanan"+(financeUnavailable?"; izin/API keuangan belum tersedia untuk "+financeUnavailable+" pesanan.":"; pesanan lain mungkin belum memiliki rincian escrow.");\n  if(!silent) alert("Sinkron Shopee "+store+" selesai.\\nBaris produk masuk: "+added+"\\nPesanan diperbarui: "+updated+"\\nRincian keuangan terbaca: "+financeOrders+" pesanan\\nDilewati (sudah ada catatan manual): "+skipped+(financeUnavailable?"\\nRincian keuangan belum dapat diakses: "+financeUnavailable+" pesanan":"")+"\\n\\nEstimasi penghasilan berasal dari rincian escrow Shopee dan dapat berubah sampai pesanan selesai.");
+  const financeOrders=[...grouped.values()].filter(rows=>rows.some(o=>o.finance_status==="available")).length;
+  const financeUnavailable=[...grouped.values()].filter(rows=>rows.some(o=>o.finance_status==="unavailable")).length;
+  msg.textContent+=" Rincian keuangan terbaca: "+financeOrders+" pesanan"+(financeUnavailable?"; izin/API keuangan belum tersedia untuk "+financeUnavailable+" pesanan.":"; pesanan lain mungkin belum memiliki rincian escrow.");
+  if(!silent) alert("Sinkron Shopee "+store+" selesai.\\nBaris produk masuk: "+added+"\\nPesanan diperbarui: "+updated+"\\nRincian keuangan terbaca: "+financeOrders+" pesanan\\nDilewati (sudah ada catatan manual): "+skipped+(financeUnavailable?"\\nRincian keuangan belum dapat diakses: "+financeUnavailable+" pesanan":"")+"\\n\\nEstimasi penghasilan berasal dari rincian escrow Shopee dan dapat berubah sampai pesanan selesai.");
   return true;
  }catch(e){msg.textContent="Gagal mengambil pesanan: "+(e.message||e);return false;}
  finally{btn.disabled=false;btn.textContent="Sinkronkan";}
