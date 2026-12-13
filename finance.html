@@ -669,7 +669,7 @@ document.getElementById("forgotPasswordBtn").addEventListener("click",async func
 const recoveryForm=document.getElementById("recoveryForm");let cloudUserId=null,cloudReady=false,cloudSaveTimer=null,activeLoad=0;loginForm.hidden=true;recoveryForm.hidden=true;document.getElementById("forgotPasswordBtn").hidden=true;authMsg.textContent="Memeriksa sesi akun...";
 function showAuthShell(session){authUser.textContent=session?(session.user.email||"Akun aktif"):"";logoutBtn.hidden=!session;authScreen.hidden=!!session;appShell.hidden=!session;}
 function mergeRows(remote,local,keyFn){const map=new Map();[...(Array.isArray(remote)?remote:[]),...(Array.isArray(local)?local:[])].forEach(row=>map.set(keyFn(row),row));return [...map.values()];}
-async function syncCloudNow(){if(!cloudUserId||!cloudReady)return false;cloudStatus.textContent="Menyimpan...";const {error}=await sb.from("volix_finance_data").upsert({user_id:cloudUserId,payload:db,updated_at:new Date().toISOString()},{onConflict:"user_id"});if(error){cloudStatus.textContent="Gagal sinkron";console.error("Volix cloud sync:",error.message);return false;}cloudStatus.textContent="Tersimpan di cloud";return true;}
+async function syncCloudNow(){if(!cloudUserId||!cloudReady)return false;cloudStatus.textContent="Memeriksa data cloud...";try{const {data:remoteRow,error:readError}=await sb.from("volix_finance_data").select("payload").eq("user_id",cloudUserId).maybeSingle();if(readError)throw readError;const remote=remoteRow?.payload||{};const orderKey=x=>(x.store||"dutakita")+"|"+String(x.sourceKey||x.id||((x.number||"")+"|"+(x.code||"")+"|"+(x.variation||"")+"|"+(x.date||"")));const skuKey=x=>(x.store||"dutakita")+"|"+String(x.code||"").toUpperCase();db.orders=mergeRows(remote.orders,db.orders,orderKey);db.skus=mergeRows(remote.skus,db.skus,skuKey);db.aliases=mergeRows(remote.aliases,db.aliases,skuKey);try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){console.warn("Volix local cache:",e);}cloudStatus.textContent="Menyimpan...";const {error}=await sb.from("volix_finance_data").upsert({user_id:cloudUserId,payload:db,updated_at:new Date().toISOString()},{onConflict:"user_id"});if(error)throw error;cloudStatus.textContent="Tersimpan di cloud · "+db.orders.length+" baris pesanan";return true;}catch(error){cloudStatus.textContent="Gagal sinkron: "+(error.message||error);console.error("Volix cloud sync:",error.message||error);return false;}}
 function scheduleCloudSave(){if(!cloudReady)return;cloudStatus.textContent="Menunggu sinkron...";clearTimeout(cloudSaveTimer);cloudSaveTimer=setTimeout(()=>syncCloudNow(),700);}
 async function refreshCloudOrders(){if(!cloudUserId||!cloudReady)return;try{const {data,error}=await sb.from("volix_finance_data").select("payload").eq("user_id",cloudUserId).maybeSingle();if(error||!data?.payload)return;const remote=data.payload;const key=x=>(x.store||"dutakita")+"|"+String(x.sourceKey||x.id||((x.number||"")+"|"+(x.code||"")+"|"+(x.variation||"")+"|"+(x.date||"")));db.orders=mergeRows(db.orders,remote.orders,key);db.skus=mergeRows(remote.skus,db.skus,x=>(x.store||"dutakita")+"|"+String(x.code||"").toUpperCase());db.aliases=mergeRows(remote.aliases,db.aliases,x=>(x.store||"dutakita")+"|"+String(x.code||"").toUpperCase());localStorage.setItem(KEY,JSON.stringify(db));render();cloudStatus.textContent="Data diperbarui dari cloud";}catch(e){console.warn("Volix refresh:",e.message||e);}}
 setInterval(refreshCloudOrders,3*60*60*1000);
@@ -686,7 +686,7 @@ sb.auth.onAuthStateChange((event,session)=>{if(event==="INITIAL_SESSION"||event=
 const $=id=>document.getElementById(id), KEY='volix_finance_dutakita_v1', fmt=n=>'Rp'+Math.round(Number(n)||0).toLocaleString('id-ID'), val=id=>Math.max(0,Number($(id).value)||0);
 let db={skus:[],orders:[],aliases:[]};try{db={...db,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){};if(!Array.isArray(db.aliases))db.aliases=[];db.orders.forEach(o=>{if(!o.store)o.store="dutakita"});db.skus.forEach(s=>{if(!s.store)s.store="dutakita"});db.aliases.forEach(a=>{if(!a.store)a.store="dutakita"});
 const today=()=>new Date().toLocaleDateString('en-CA');
-$('oDate').value=today();$('period').value='today';
+$('oDate').value=today();$('period').value='today_yesterday';
 function save(){try{localStorage.setItem(KEY,JSON.stringify(db));scheduleCloudSave();return true}catch(e){alert('Penyimpanan browser penuh/tidak tersedia. Unduh cadangan JSON.');return false}}
 
 async function loadShopeeStatus(){
@@ -719,7 +719,9 @@ async function syncShopeeOrders(store,silent=false){
   const days=Number($("shopeeRange").value)||30,now=Math.floor(Date.now()/1000);
   const {data,error}=await sb.functions.invoke("volix-shopee",{body:{action:"sync",store,time_from:now-days*86400,time_to:now}});
   if(error)throw error;if(!data?.ok)throw new Error(data?.error||"Pengambilan pesanan gagal");
-  const grouped=new Map();(data.orders||[]).forEach(o=>{if(!grouped.has(o.number))grouped.set(o.number,[]);grouped.get(o.number).push(o)});
+  if(!Array.isArray(data.orders))throw new Error("Respons Shopee tidak berisi daftar pesanan yang valid. Data lama tetap dipertahankan.");
+  if(data.orders.length===0){msg.textContent="Shopee berhasil dihubungi, tetapi tidak mengirim pesanan pada rentang "+days+" hari terakhir. Data lama tidak dihapus. Periksa rentang tanggal atau koneksi toko.";return false;}
+  const grouped=new Map();data.orders.forEach(o=>{if(!grouped.has(o.number))grouped.set(o.number,[]);grouped.get(o.number).push(o)});
   let added=0,updated=0,skipped=0;
   for(const [number,rows] of grouped){
    const existing=db.orders.filter(x=>(x.store||"dutakita")===store&&String(x.number)===String(number));
