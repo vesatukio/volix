@@ -374,6 +374,58 @@ tbody tr:hover td{background:#f8faff}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
+
+/* VOLIX FINANCE — POLISH PASS 2026-12 */
+:root{color-scheme:light;--vx-ink:#17243b;--vx-muted:#64748b;--vx-line:#e5eaf2;--vx-blue:#315ee8;--vx-bg:#f5f7fc}
+html{scroll-behavior:smooth}
+body{background:var(--vx-bg);color:var(--vx-ink);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1160px;padding:16px 18px 38px}
+.top{position:relative;z-index:30}
+.hero{box-shadow:0 8px 22px #3159bd20}
+.panel,.metric{box-shadow:0 3px 12px #203a640c}
+.panel{border-color:var(--vx-line)}
+.panel h3{letter-spacing:-.2px}
+.metric{min-width:0}
+.metric span{line-height:1.4}
+.metric strong{font-variant-numeric:tabular-nums;letter-spacing:-.35px}
+.field input,.field select,.auth-screen input,textarea{color:var(--vx-ink);transition:border-color .15s,box-shadow .15s}
+.field input:focus,.field select:focus,.auth-screen input:focus,textarea:focus{outline:0;border-color:#7196f5;box-shadow:0 0 0 3px #dce7ff}
+button{transition:filter .15s,transform .15s,box-shadow .15s}
+button:hover{filter:brightness(.98)}
+button:focus-visible,a:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+.tabs button{font-weight:750}
+.tablewrap{border:1px solid var(--vx-line);background:#fff}
+th{position:sticky;top:0;z-index:1}
+td{vertical-align:middle}
+.empty{padding:24px 16px}
+.auth-screen{border-color:var(--vx-line);box-shadow:0 10px 28px #17243a10}
+.auth-screen button{min-height:44px}
+#shopeeApiPanel{border-color:var(--vx-line);background:#fff}
+#shopeeApiPanel .panel{box-shadow:none}
+#dashboard>.metrics .metric{min-height:94px}
+.order-row,.order-card{box-shadow:0 2px 8px #1e3a5f08}
+.order-row-finance b,.order-finance b,.order-total b{font-variant-numeric:tabular-nums}
+@media(max-width:760px){
+ .wrap{padding:9px 11px 96px}
+ .hero{margin-top:4px}
+ .panel{padding:13px;margin:9px 0}
+ .metrics{gap:8px}
+ .metric{min-height:88px;padding:12px}
+ .metric strong{font-size:clamp(16px,4.5vw,19px)}
+ .tabs{left:7px;right:7px;bottom:7px;padding:5px;box-shadow:0 7px 24px #0f172a44}
+ .tabs button{min-height:43px}
+ .tablewrap{max-width:100%}
+}
+@media(max-width:390px){
+ .wrap{padding-left:8px;padding-right:8px}
+ .hero{padding:14px}
+ .panel{padding:11px}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*::before,*::after{transition:none!important;animation:none!important}
+}
+
 </style></head><body>
 <header class="top"><b>VOLIX FINANCE · MULTI TOKO</b><div class="top-actions"><span id="cloudStatus" class="hint" style="color:#e5efff">Belum tersinkron</span><span id="authUser" class="hint" style="color:#e5efff"></span><button id="logoutBtn" type="button" hidden>Keluar</button><a href="./index.html">← Kembali ke Volix</a></div></header>
 <section id="authScreen" class="auth-screen"><h2>Masuk Volix Finance</h2><p class="hint">Gunakan akun Supabase untuk membuka data keuangan.</p><form id="loginForm"><label for="loginEmail">Email</label><input id="loginEmail" type="email" value="vesatukio@gmail.com" autocomplete="username" required><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" required><button id="loginBtn" class="primary" type="submit">Masuk</button></form><form id="recoveryForm" hidden><label for="newPassword">Password baru</label><input id="newPassword" type="password" minlength="6" autocomplete="new-password" required><label for="confirmPassword">Ulangi password baru</label><input id="confirmPassword" type="password" minlength="6" autocomplete="new-password" required><button id="saveNewPasswordBtn" class="primary" type="submit">Simpan password baru</button></form><button id="forgotPasswordBtn" type="button" class="secondary">Lupa password? Kirim tautan reset ke email</button><div id="authMsg" class="auth-msg" role="status" aria-live="polite">Masukkan password akun Volix Finance, lalu tekan Masuk.</div></section>
@@ -640,61 +692,3 @@ $("syncAllNow").onclick=async()=>{const b=$("syncAllNow");b.disabled=true;b.text
 $("clearShopeeData").onclick=()=>{const count=db.orders.filter(o=>o.source==="shopee_api").length;if(!count){alert("Tidak ada data pesanan hasil sinkronisasi Shopee untuk dibersihkan.");return;}if(!confirm("Hapus "+count+" baris pesanan hasil sinkronisasi Shopee dari Volix? Data input manual/CSV dan Modal SKU tetap aman."))return;db.orders=db.orders.filter(o=>o.source!=="shopee_api");save();render();$("shopeeApiMessage").textContent=count+" baris pesanan Shopee dibersihkan. Data manual dan SKU tetap disimpan.";};
 syncMainCatalog();render();preview();
 </script></body></html>
-
-/* VOLIX FINANCE — POLISH PASS 2026-12 */
-:root{
-  color-scheme:light;
-  --vx-ink:#17243b;
-  --vx-muted:#64748b;
-  --vx-line:#e5eaf2;
-  --vx-blue:#315ee8;
-  --vx-bg:#f5f7fc;
-}
-html{scroll-behavior:smooth}
-body{background:var(--vx-bg);color:var(--vx-ink);-webkit-font-smoothing:antialiased}
-.wrap{max-width:1160px;padding:16px 18px 38px}
-.top{position:relative;z-index:30}
-.hero{box-shadow:0 8px 22px #3159bd20}
-.panel,.metric{box-shadow:0 3px 12px #203a640c}
-.panel{border-color:var(--vx-line)}
-.panel h3{letter-spacing:-.2px}
-.metric{min-width:0}
-.metric span{line-height:1.4}
-.metric strong{font-variant-numeric:tabular-nums;letter-spacing:-.35px}
-.field input,.field select,.auth-screen input,textarea{color:var(--vx-ink);transition:border-color .15s,box-shadow .15s}
-.field input:focus,.field select:focus,.auth-screen input:focus,textarea:focus{outline:0;border-color:#7196f5;box-shadow:0 0 0 3px #dce7ff}
-button{transition:filter .15s,transform .15s,box-shadow .15s}
-button:hover{filter:brightness(.98)}
-button:focus-visible,a:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
-.tabs button{font-weight:750}
-.tablewrap{border:1px solid var(--vx-line);background:#fff}
-th{position:sticky;top:0;z-index:1}
-td{vertical-align:middle}
-.empty{padding:24px 16px}
-.auth-screen{border-color:var(--vx-line);box-shadow:0 10px 28px #17243a10}
-.auth-screen button{min-height:44px}
-#shopeeApiPanel{border-color:var(--vx-line);background:#fff}
-#shopeeApiPanel .panel{box-shadow:none}
-#dashboard>.metrics .metric{min-height:94px}
-.order-row,.order-card{box-shadow:0 2px 8px #1e3a5f08}
-.order-row-finance b,.order-finance b,.order-total b{font-variant-numeric:tabular-nums}
-@media(max-width:760px){
-  .wrap{padding:9px 11px 96px}
-  .hero{margin-top:4px}
-  .panel{padding:13px;margin:9px 0}
-  .metrics{gap:8px}
-  .metric{min-height:88px;padding:12px}
-  .metric strong{font-size:clamp(16px,4.5vw,19px)}
-  .tabs{left:7px;right:7px;bottom:7px;padding:5px;box-shadow:0 7px 24px #0f172a44}
-  .tabs button{min-height:43px}
-  .tablewrap{max-width:100%}
-}
-@media(max-width:390px){
-  .wrap{padding-left:8px;padding-right:8px}
-  .hero{padding:14px}
-  .panel{padding:11px}
-}
-@media(prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  *,*::before,*::after{transition:none!important;animation:none!important}
-}
