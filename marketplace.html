@@ -18,7 +18,7 @@
 <div class="metric"><span>Antrean posting</span><b id="countQueue">0</b></div>
 <div class="metric"><span>Sudah diposting</span><b id="countPublished">0</b></div>
 </div>
-<div class="notice"><b>Catatan publikasi Facebook:</b> halaman ini otomatis mengambil produk Shopee dan menyiapkan materi/antrean. Untuk akun Facebook pribadi di Indonesia, Meta tidak menyediakan API publik umum untuk membuat listing Marketplace. Karena itu, Volix tidak akan mengirim listing lewat bot tidak resmi. Publikasi akhir dilakukan melalui halaman Marketplace Facebook. Otomatisasi publikasi penuh hanya dapat diaktifkan bila akun/perusahaan memperoleh akses program mitra Meta yang memenuhi syarat.</div>
+<div class="notice"><b>Cara memasang produk:</b> klik <b>Buka FB</b> — judul disalin otomatis. Di Facebook, klik kolom Judul lalu tekan <b>Ctrl+V</b>. Untuk deskripsi, kembali ke Volix dan klik <b>Salin deskripsi</b>, lalu tempel di kolom Deskripsi. Klik <b>Lihat foto</b> untuk membuka foto Shopee, simpan foto ke perangkat, lalu unggah manual di Facebook. <br><b>Catatan:</b> Facebook tidak menyediakan akses publik umum bagi Volix untuk mengisi kolom Marketplace atau mengunggah foto secara otomatis. Volix menyiapkan materi; langkah tempel dan unggah tetap dilakukan di Facebook.</div>
 <section class="panel">
 <div class="toolbar">
 <select id="storeFilter"><option value="all">Semua toko</option><option value="dutakita">Dutakita</option><option value="superjitu">Superjitu</option></select>
@@ -86,7 +86,7 @@ function render(){
    '<div class="wide"><label>Deskripsi Facebook</label><textarea data-field="fb_description">'+esc(p.fb_description||p.description||"")+'</textarea></div>'+
    '<div><label>Lokasi Marketplace (wajib diisi)</label><input data-field="fb_location" placeholder="Contoh: Subah, Batang" value="'+esc(p.fb_location||"")+'"></div>'+
    '<div><label>Jadwal antrean (opsional)</label><input data-field="scheduled_at" type="datetime-local" value="'+(p.scheduled_at?esc(new Date(new Date(p.scheduled_at).getTime()-new Date(p.scheduled_at).getTimezoneOffset()*60000).toISOString().slice(0,16)):"")+'"></div></div>'+
-   '<div class="actions"><button class="btn primary" data-action="queue">Simpan & antrekan</button><button class="btn" data-action="copy">Salin materi</button><button class="btn dark" data-action="open">Buka Facebook</button></div>'+
+   '<div class="actions"><button class="btn primary" data-action="queue">Simpan & antrekan</button><button class="btn" data-action="copytitle">Salin judul</button><button class="btn" data-action="copydesc">Salin deskripsi</button><button class="btn" data-action="photo">Lihat foto</button><button class="btn dark" data-action="open">Buka FB</button></div>'+
    '</article>';
  }).join("");
 }
@@ -109,16 +109,22 @@ async function handleProductAction(e){
  const action=btn.dataset.action;btn.disabled=true;
  try{
   if(action==="queue"){const p=await updateProduct(card,true);if(p){msg("Produk masuk antrean. Volix menyimpan jadwal, publikasi akhir tetap melalui Facebook.");render();}}
-  if(action==="copy"){
+  if(action==="copytitle"||action==="copydesc"){
    const p=await updateProduct(card,false);if(!p)return;
-   const text=p.fb_title+"\n\n"+p.fb_description+"\n\nHarga: "+rupiah(p.price)+"\nLokasi: "+p.fb_location+"\nSKU: "+p.item_sku;
-   await navigator.clipboard.writeText(text);msg("Judul, deskripsi, harga, lokasi, dan SKU berhasil disalin.");
+   const text=action==="copytitle"?p.fb_title:p.fb_description;
+   await navigator.clipboard.writeText(text);
+   msg(action==="copytitle"?"Judul disalin. Klik kolom Judul di Facebook lalu tekan Ctrl+V.":"Deskripsi disalin. Klik kolom Deskripsi di Facebook lalu tekan Ctrl+V.");
+  }
+  if(action==="photo"){
+   const p=products.find(x=>x.id===card.dataset.id);const url=(p?.image_urls||[])[0];
+   if(url){window.open(url,"_blank","noopener");msg("Foto produk dibuka di tab baru. Simpan foto dari tab tersebut, lalu unggah di Facebook.");}
+   else msg("Produk ini belum memiliki foto dari Shopee.");
   }
   if(action==="open"){
    const win=window.open("https://www.facebook.com/marketplace/create/item","_blank","noopener");
    const p=await updateProduct(card,false);
-   if(p){const text=p.fb_title+"\n\n"+p.fb_description+"\n\nHarga: "+rupiah(p.price)+"\nLokasi: "+p.fb_location+"\nSKU: "+p.item_sku;try{await navigator.clipboard.writeText(text);}catch{}}
-   msg(win?"Facebook Marketplace dibuka. Tempel materi dan pilih foto produk.":"Popup diblokir browser. Izinkan popup lalu coba lagi.");
+   if(p){try{await navigator.clipboard.writeText(p.fb_title);}catch{}}
+   msg(win?"Facebook Marketplace dibuka dan judul disalin. Klik kolom Judul lalu tekan Ctrl+V. Foto harus dipilih/diunggah sendiri lewat Facebook.":"Popup diblokir browser. Izinkan popup lalu coba lagi.");
   }
  }catch(err){msg("Aksi gagal: "+(err.message||err));}
  finally{btn.disabled=false;}
