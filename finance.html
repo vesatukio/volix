@@ -667,6 +667,33 @@ button.primary,.primary{background:linear-gradient(135deg,var(--vx-orange),#ff75
 .wallet-balance .wallet-store-breakdown small{color:#e2e8f0;font-size:11px}
 .wallet-balance .wallet-store-breakdown i{font-style:normal;color:#cbd5e1}
 @media(max-width:480px){.wallet-balance .wallet-store-breakdown{gap:7px 10px;font-size:12px}.wallet-balance .wallet-store-breakdown>span{gap:4px}}
+
+/* Final dashboard typography and duplicate-profit guard */
+#dashboard .wallet-balance #mProfit,
+#dashboard .wallet-balance #storeTotalProfit{display:none!important}
+#dashboard .wallet-balance{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px!important;min-height:0!important;padding:17px 18px!important;border-radius:16px!important}
+#dashboard .wallet-balance>span{display:block!important;font-size:11px!important;line-height:1.5!important;font-weight:700!important;letter-spacing:.25px!important}
+#dashboard .wallet-balance>span select{font-size:12px!important;line-height:1.3!important;padding:5px 7px!important}
+#dashboard .wallet-store-breakdown{display:flex!important;align-items:center!important;gap:8px 14px!important;flex-wrap:wrap!important;margin:0!important;padding:10px 0 0!important;border-top:1px solid rgba(255,255,255,.25)!important;font-size:13px!important;line-height:1.45!important}
+#dashboard .wallet-store-breakdown>span{display:inline-flex!important;align-items:baseline!important;gap:5px!important;font-size:13px!important;line-height:1.45!important;font-weight:600!important}
+#dashboard .wallet-store-breakdown>span>b{font-size:15px!important;line-height:1.3!important;font-weight:800!important}
+#dashboard .wallet-store-breakdown small{font-size:10px!important;line-height:1.35!important;font-weight:500!important}
+#dashboard .wallet-store-breakdown small b{font-size:10px!important}
+#dashboard .wallet-store-breakdown>i{font-size:12px!important}
+#dashboard .metrics>.metric:not(.wallet-balance)>span{display:block!important;font-size:11px!important;line-height:1.4!important;font-weight:600!important}
+#dashboard .metrics>.metric:not(.wallet-balance)>strong{display:block!important;font-size:17px!important;line-height:1.3!important;font-weight:800!important;margin-top:7px!important}
+#dashboard .panel h3{font-size:15px!important;line-height:1.35!important;margin:0 0 10px!important}
+@media(max-width:480px){
+ #dashboard .wallet-balance{padding:14px!important;gap:8px!important}
+ #dashboard .wallet-balance>span{font-size:10px!important;line-height:1.55!important}
+ #dashboard .wallet-balance>span select{font-size:11px!important;max-width:118px!important}
+ #dashboard .wallet-store-breakdown{gap:7px 9px!important;padding-top:8px!important}
+ #dashboard .wallet-store-breakdown>span{font-size:11px!important;gap:4px!important}
+ #dashboard .wallet-store-breakdown>span>b{font-size:13px!important}
+ #dashboard .wallet-store-breakdown small,#dashboard .wallet-store-breakdown small b{font-size:9px!important}
+ #dashboard .metrics>.metric:not(.wallet-balance)>span{font-size:10px!important}
+ #dashboard .metrics>.metric:not(.wallet-balance)>strong{font-size:15px!important}
+}
 </style></head><body>
 <header class="top"><b class="top-brand">VOLIX FINANCE · DUTAKITA + SUPERJITU</b><div class="top-actions"><span id="cloudStatus" class="hint" style="color:#e5efff">Belum tersinkron</span><span id="authUser" class="hint" style="color:#e5efff"></span><button id="logoutBtn" type="button" hidden>Keluar</button><a href="./index.html">← Kembali ke Volix</a></div></header>
 <section id="authScreen" class="auth-screen"><h2>Masuk Volix Finance</h2><p class="hint">Gunakan akun Supabase untuk membuka data keuangan.</p><form id="loginForm"><label for="loginEmail">Email</label><input id="loginEmail" type="email" value="vesatukio@gmail.com" autocomplete="username" required><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" required><button id="loginBtn" class="primary" type="submit">Masuk</button></form><form id="recoveryForm" hidden><label for="newPassword">Password baru</label><input id="newPassword" type="password" minlength="6" autocomplete="new-password" required><label for="confirmPassword">Ulangi password baru</label><input id="confirmPassword" type="password" minlength="6" autocomplete="new-password" required><button id="saveNewPasswordBtn" class="primary" type="submit">Simpan password baru</button></form><button id="forgotPasswordBtn" type="button" class="secondary">Lupa password? Kirim tautan reset ke email</button><div id="authMsg" class="auth-msg" role="status" aria-live="polite">Masukkan password akun Volix Finance, lalu tekan Masuk.</div></section>
