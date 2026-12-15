@@ -723,7 +723,7 @@ button.primary,.primary{background:linear-gradient(135deg,var(--vx-orange),#ff75
 if(!window.supabase){const m=document.getElementById("authMsg");if(m)m.textContent="Komponen login belum termuat. Periksa koneksi internet, lalu muat ulang halaman (Ctrl + Shift + R).";throw new Error("Supabase JS gagal dimuat dari CDN utama dan cadangan.");}
 const SUPABASE_URL="https://cnoqhoyrkzdiscyvhpek.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_2seFSBXGfjrmMRD9kaJO5Q_70VqoUHY";
-const sb=supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:"volix-finance-auth-v1"}});
 function volixDoLogin(e){
  e.preventDefault();
  const form=document.getElementById("loginForm"),btn=document.getElementById("loginBtn"),msg=document.getElementById("authMsg");
@@ -776,7 +776,32 @@ cloudReady=true;activatingUid=null;showAuthShell(session);authScreen.hidden=true
 recoveryForm.addEventListener("submit",async e=>{e.preventDefault();const p=document.getElementById("newPassword").value, c=document.getElementById("confirmPassword").value, btn=document.getElementById("saveNewPasswordBtn");if(p.length<6){authMsg.textContent="Password minimal 6 karakter.";return;}if(p!==c){authMsg.textContent="Ulangan password belum sama.";return;}btn.disabled=true;btn.textContent="Menyimpan...";authMsg.textContent="Memperbarui password...";try{const {data,error}=await sb.auth.updateUser({password:p});if(error)throw error;recoveryForm.hidden=true;document.getElementById("newPassword").value="";document.getElementById("confirmPassword").value="";authMsg.textContent="Password berhasil diperbarui. Membuka Volix...";await activateSession(data.session);}catch(err){authMsg.textContent="Gagal memperbarui password: "+(err.message||"Coba ulangi tautan reset.");}finally{btn.disabled=false;btn.textContent="Simpan password baru";}});
 window.addEventListener("error",e=>{if(authScreen&&!authScreen.hidden&&authMsg)authMsg.textContent="Halaman mengalami kendala: "+(e.message||"JavaScript tidak berjalan. Muat ulang halaman.");});
 logoutBtn.addEventListener("click",async()=>{logoutBtn.disabled=true;const {error}=await sb.auth.signOut();logoutBtn.disabled=false;if(error){alert("Gagal keluar: "+error.message);return;}await activateSession(null);});
-sb.auth.onAuthStateChange((event,session)=>{if(event==="INITIAL_SESSION"||event==="SIGNED_OUT"||event==="SIGNED_IN"){setTimeout(()=>activateSession(session),0);}else if(event==="PASSWORD_RECOVERY"){showAuthShell(null);loginForm.hidden=true;recoveryForm.hidden=false;document.getElementById("forgotPasswordBtn").hidden=true;authMsg.textContent="Tautan reset valid. Buat password baru untuk akun Volix.";}});
+let authBootResolved=false;
+sb.auth.onAuthStateChange((event,session)=>{
+ if(event==="INITIAL_SESSION"){authBootResolved=true;setTimeout(()=>activateSession(session),0);}
+ else if(event==="SIGNED_OUT"||event==="SIGNED_IN"){setTimeout(()=>activateSession(session),0);}
+ else if(event==="PASSWORD_RECOVERY"){showAuthShell(null);loginForm.hidden=true;recoveryForm.hidden=false;document.getElementById("forgotPasswordBtn").hidden=true;authMsg.textContent="Tautan reset valid. Buat password baru untuk akun Volix.";}
+});
+/* Pemulihan cadangan: baca sesi tersimpan langsung setelah listener dipasang. */
+(async()=>{
+ try{
+  const {data,error}=await sb.auth.getSession();
+  if(error)throw error;
+  if(data&&data.session){await activateSession(data.session);}
+  else if(!authBootResolved){
+   showAuthShell(null);loginForm.hidden=false;
+   document.getElementById("forgotPasswordBtn").hidden=false;
+   authMsg.textContent="Belum ada sesi tersimpan. Silakan masuk dengan akun Volix.";
+  }
+ }catch(err){
+  console.warn("Volix session restore:",err);
+  if(!authBootResolved){
+   showAuthShell(null);loginForm.hidden=false;
+   document.getElementById("forgotPasswordBtn").hidden=false;
+   authMsg.textContent="Sesi belum dapat dipulihkan: "+(err.message||"Periksa koneksi lalu muat ulang.");
+  }
+ }
+})();
 const $=id=>document.getElementById(id), LEGACY_KEY='volix_finance_dutakita_v1', LEGACY_OWNER_ID='74066c91-9288-4bde-beb2-4d9cf603fb2e', fmt=n=>'Rp'+Math.round(Number(n)||0).toLocaleString('id-ID'), val=id=>Math.max(0,Number($(id).value)||0);
 let KEY=LEGACY_KEY;let db={skus:[],orders:[],aliases:[]};try{db={...db,...JSON.parse(localStorage.getItem(LEGACY_KEY)||'{}')}}catch(e){};if(!Array.isArray(db.aliases))db.aliases=[];db.orders.forEach(o=>{if(!o.store)o.store="dutakita"});db.skus.forEach(s=>{if(!s.store)s.store="dutakita"});db.aliases.forEach(a=>{if(!a.store)a.store="dutakita"});
 const dateKey=d=>{const x=d instanceof Date?d:new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
