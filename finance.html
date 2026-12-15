@@ -779,7 +779,7 @@ $('oDate').value=today();$('period').value='today_yesterday';
 function save(){try{localStorage.setItem(KEY,JSON.stringify(db));scheduleCloudSave();return true}catch(e){alert('Penyimpanan browser penuh/tidak tersedia. Unduh cadangan JSON.');return false}}
 
 function knownShopeeStores(extra=[]){
- const map=new Map([["dutakita","Dutakita"],["superjitu","Superjitu"]]);
+ const map=new Map();
  (window.volixStores||[]).forEach(s=>map.set(s.store_code,s.store_name||s.store_code.toUpperCase()));
  [...db.orders,...db.skus,...db.aliases].forEach(x=>{const code=String(x.store||"").trim();if(code&&!map.has(code))map.set(code,code.toUpperCase())});
  extra.forEach(s=>{if(s.store_code)map.set(s.store_code,s.store_name||s.store_code.toUpperCase())});
