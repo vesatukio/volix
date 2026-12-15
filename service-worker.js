@@ -1,5 +1,5 @@
-const CACHE='volix-static-v14';
-const ASSETS=['./','./index.html','./finance.html','./finance.webmanifest','./style.css','./app.js','./cost-modal.js','./products.json','./manifest.json','./volix-icon.svg','./icon-192.png','./icon-512.png'];
+const CACHE='volix-static-v15';
+const ASSETS=['./','./index.html','./finance.html','./finance.webmanifest','./style.css','./cost-modal.js','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting()));
 });
