@@ -1,30 +1,25 @@
-const CACHE_NAME="volix-kasir-v25";
-const CORE=["./scan/","./manifest.webmanifest","./icon.svg","./icon-192.png","./icon-512.png"];
-self.addEventListener("install",event=>{event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting()))});
-self.addEventListener("activate",event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith("volix-kasir-")&&key!==CACHE_NAME).map(key=>caches.delete(key)))).then(()=>self.clients.claim()))});
+// Legacy Scan/Kasir worker: clear its cache and retire itself.
+const OLD_PREFIXES=["volix-kasir-"];
+self.addEventListener("install",event=>event.waitUntil(self.skipWaiting()));
+self.addEventListener("activate",event=>{
+ event.waitUntil((async()=>{
+  const keys=await caches.keys();
+  await Promise.all(keys.filter(k=>OLD_PREFIXES.some(p=>k.startsWith(p))).map(k=>caches.delete(k)));
+  const clients=await self.clients.matchAll({type:"window",includeUncontrolled:true});
+  for(const client of clients){
+   try{
+    const u=new URL(client.url);
+    if(/\\/(scan|kasir)(\\/|\\.html)?$/.test(u.pathname)||u.pathname.endsWith("/katalog.html")){
+     await client.navigate(new URL("./finance.html",self.registration.scope).href);
+    }
+   }catch(_){}
+  }
+  await self.registration.unregister();
+ })());
+});
 self.addEventListener("fetch",event=>{
- const req=event.request;
- if(req.method!=="GET")return;
- const url=new URL(req.url);
- if(url.origin!==self.location.origin)return;
- if(req.mode==="navigate"){
-  event.respondWith(fetch(req).then(response=>{
-   if(response.ok&&url.pathname.endsWith("/scan/")){
-    const copy=response.clone();
-    event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.put("./scan/",copy)));
-   }
-   return response;
-  }).catch(()=>url.pathname.endsWith("/scan/")?caches.match("./scan/"):Promise.reject(new Error("Network unavailable"))));
-  return;
+ const u=new URL(event.request.url);
+ if(event.request.mode==="navigate"&&(/\\/(scan|kasir)(\\/|\\.html)?$/.test(u.pathname)||u.pathname.endsWith("/katalog.html"))){
+  event.respondWith(Response.redirect(new URL("./finance.html",self.registration.scope).href,302));
  }
- event.respondWith(caches.match(req).then(cached=>{
-  if(cached)return cached;
-  return fetch(req).then(response=>{
-   if(response.ok){
-    const copy=response.clone();
-    event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.put(req,copy)));
-   }
-   return response;
-  });
- }));
 });
