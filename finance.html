@@ -724,21 +724,27 @@ if(!window.supabase){const m=document.getElementById("authMsg");if(m)m.textConte
 const SUPABASE_URL="https://cnoqhoyrkzdiscyvhpek.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_2seFSBXGfjrmMRD9kaJO5Q_70VqoUHY";
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:"volix-finance-auth-v1"}});
+let loginAttemptInProgress=false;
 function volixDoLogin(e){
  e.preventDefault();
- const form=document.getElementById("loginForm"),btn=document.getElementById("loginBtn"),msg=document.getElementById("authMsg");
+ const btn=document.getElementById("loginBtn"),msg=document.getElementById("authMsg");
  const email=document.getElementById("loginEmail").value.trim().toLowerCase(),password=document.getElementById("loginPassword").value;
  if(!email||!password){msg.textContent="Email dan password wajib diisi.";return;}
+ loginAttemptInProgress=true;
  msg.textContent="Sedang memeriksa email dan password...";
  btn.disabled=true;btn.textContent="Memeriksa...";
  sb.auth.signInWithPassword({email,password}).then(async({data,error})=>{
   if(error)throw error;
   if(!data||!data.session)throw new Error("Login belum menghasilkan sesi. Coba muat ulang halaman.");
-  document.getElementById("loginPassword").value="";
   msg.textContent="Login berhasil. Memuat data keuangan...";
   await activateSession(data.session);
- }).catch(err=>{msg.textContent="Login gagal: "+(err&&err.message?err.message:String(err));})
- .finally(()=>{btn.disabled=false;btn.textContent="Masuk";});
+ }).catch(err=>{
+  document.getElementById("authScreen").hidden=false;
+  document.getElementById("appShell").hidden=true;
+  document.getElementById("loginForm").hidden=false;
+  document.getElementById("loginPassword").value="";
+  msg.textContent="Login gagal: "+(err&&err.message?err.message:String(err))+". Email tetap terisi; silakan periksa password atau coba akun lain.";
+ }).finally(()=>{loginAttemptInProgress=false;btn.disabled=false;btn.textContent="Masuk";});
 }
 document.getElementById("loginForm").addEventListener("submit",volixDoLogin);
 const signupForm=document.getElementById("signupForm"),showSignupBtn=document.getElementById("showSignupBtn");
@@ -778,7 +784,7 @@ window.addEventListener("error",e=>{if(authScreen&&!authScreen.hidden&&authMsg)a
 logoutBtn.addEventListener("click",async()=>{logoutBtn.disabled=true;const {error}=await sb.auth.signOut();logoutBtn.disabled=false;if(error){alert("Gagal keluar: "+error.message);return;}await activateSession(null);});
 let authBootResolved=false;
 sb.auth.onAuthStateChange((event,session)=>{
- if(event==="INITIAL_SESSION"){authBootResolved=true;setTimeout(()=>activateSession(session),0);}
+ if(event==="INITIAL_SESSION"){authBootResolved=true;if(!session&&loginAttemptInProgress)return;setTimeout(()=>{if(!(!session&&loginAttemptInProgress))activateSession(session);},0);}
  else if(event==="SIGNED_OUT"||event==="SIGNED_IN"){setTimeout(()=>activateSession(session),0);}
  else if(event==="PASSWORD_RECOVERY"){showAuthShell(null);loginForm.hidden=true;recoveryForm.hidden=false;document.getElementById("forgotPasswordBtn").hidden=true;authMsg.textContent="Tautan reset valid. Buat password baru untuk akun Volix.";}
 });
