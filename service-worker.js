@@ -1,4 +1,4 @@
-const CACHE='volix-static-v16';
+const CACHE='volix-static-v17';
 const ASSETS=['./','./index.html','./finance.html','./finance.webmanifest','./style.css','./cost-modal.js','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting()));
@@ -13,7 +13,7 @@ self.addEventListener('fetch',event=>{
  if(url.origin!==self.location.origin)return;
  if(req.mode==='navigate'){
   event.respondWith(fetch(req).then(response=>{
-   if(response.ok)event.waitUntil(caches.open(CACHE).then(cache=>cache.put(req,response.clone())));
+   if(response.ok){const copy=response.clone();event.waitUntil(caches.open(CACHE).then(cache=>cache.put(req,copy)).catch(()=>{}));}
    return response;
   }).catch(async()=>{
    const cached=await caches.match(req);
