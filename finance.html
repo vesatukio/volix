@@ -789,16 +789,17 @@ async function activateSession(session){if(!session){activeLoad++;activatingUid=
 const scopedKey=LEGACY_KEY+"_"+uid;let accountLocal={skus:[],orders:[],aliases:[]};try{const scoped=localStorage.getItem(scopedKey);if(scoped)accountLocal={...accountLocal,...JSON.parse(scoped)};else if(uid===LEGACY_OWNER_ID){accountLocal={...accountLocal,...JSON.parse(localStorage.getItem(LEGACY_KEY)||"{}")};}}catch(e){console.warn("Cache akun tidak dapat dibaca",e);}KEY=scopedKey;db={skus:Array.isArray(accountLocal.skus)?accountLocal.skus:[],orders:Array.isArray(accountLocal.orders)?accountLocal.orders:[],aliases:Array.isArray(accountLocal.aliases)?accountLocal.aliases:[]};const local={skus:db.skus,orders:db.orders,aliases:db.aliases};/* Tampilkan cache akun lebih dulu; jaringan cloud tidak boleh menahan layar utama. */showAuthShell(session);authScreen.hidden=true;loginForm.hidden=false;appShell.hidden=false;authMsg.textContent="";cloudStatus.textContent=local.orders.length?"Data lokal siap · memperbarui cloud…":"Memuat data cloud…";render();const {data,error}=await sb.from("volix_finance_data").select("payload").eq("user_id",uid).maybeSingle();if(loadId!==activeLoad)return;if(error){if(loadId!==activeLoad)return;showAuthShell(session);activatingUid=null;cloudStatus.textContent="Sesi aktif · data cloud gagal dimuat";authMsg.textContent="Sesi login tetap aktif. Data lokal ditampilkan; koneksi cloud bermasalah: "+error.message;render();return;}
 const remote=data?.payload||{skus:[],orders:[],aliases:[]};db={skus:mergeRows(remote.skus,db.skus,x=>(x.store||"dutakita")+"|"+String(x.code||"").toUpperCase()),orders:preferredOrderRows(mergeRows(remote.orders,db.orders,x=>(x.store||"dutakita")+"|"+String(x.sourceKey||x.id||((x.number||"")+"|"+(x.code||"")+"|"+(x.variation||"")+"|"+(x.date||""))))),aliases:mergeRows(remote.aliases,db.aliases,x=>(x.store||"dutakita")+"|"+String(x.code||"").toUpperCase())};db.orders.forEach(o=>{if(!o.store)o.store="dutakita"});db.skus.forEach(s=>{if(!s.store)s.store="dutakita"});db.aliases.forEach(a=>{if(!a.store)a.store="dutakita"});{const m=new Map();db.skus.forEach(x=>{const c=String(x.code||"").trim().toUpperCase();if(!c)return;const p=m.get(c);if(!p||((x.source==="manual-modal"||x.source==="manual")&&p.source!=="manual-modal"&&p.source!=="manual"))m.set(c,{...x,store:"*"});});db.skus=[...m.values()];db.aliases.forEach(a=>{if(a.targetStore==="dutakita")a.targetStore="*";});}try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){console.warn("Local cache unavailable",e);}
 cloudReady=true;activatingUid=null;showAuthShell(session);authScreen.hidden=true;loginForm.hidden=false;appShell.hidden=false;authMsg.textContent="";cloudStatus.textContent="Data lokal siap · memperbarui cloud di latar belakang";render();
-/* Jangan tahan tampilan utama menunggu status dan sinkronisasi Shopee. */
+/* Status dan cloud dimuat di latar belakang. Jangan tarik ulang 90 hari pesanan setiap login:
+   server sudah menjalankan cron Shopee tiap 3 jam; sinkron manual tetap tersedia. */
 (async()=>{
  const [connectedStores,cloudOk]=await Promise.all([loadShopeeStatus(),allowed.size?syncCloudNow():Promise.resolve(false)]);
  if(!cloudOk)cloudStatus.textContent=allowed.size?"Data lokal siap · cloud belum tersinkron":"Belum ada toko Shopee pada akun ini. Data toko akun lain disembunyikan.";
  const activeStores=connectedStores.filter(s=>s.connected);
- const results=await Promise.all(activeStores.map(item=>syncShopeeOrders(item.store_code,true).then(result=>({item,result})).catch(error=>({item,result:false,error}))));
- const synced=results.filter(x=>x.result!==false).length,failed=results.filter(x=>x.result===false);
- if(synced)$("shopeeApiMessage").textContent="Data diperbarui. Sinkron otomatis selesai untuk "+synced+" toko.";
- else if(failed.length)$("shopeeApiMessage").textContent="Data tampil, tetapi sinkron Shopee gagal untuk "+failed.map(x=>x.item.store_name||x.item.store_code).join(", ")+". Periksa pesan kesalahan di atas.";
- else $("shopeeApiMessage").textContent="Belum ada toko Shopee terdaftar untuk akun ini. Tambahkan toko untuk mulai menghubungkan Shopee.";
+ if(activeStores.length){
+  $("shopeeApiMessage").textContent="Terhubung "+activeStores.length+" toko · sinkron otomatis server setiap 3 jam. Data terbaru dimuat dari cloud.";
+ }else{
+  $("shopeeApiMessage").textContent="Belum ada toko Shopee terhubung pada akun ini.";
+ }
  render();
 })();
 }
