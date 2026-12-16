@@ -998,9 +998,8 @@ function renderPeriodSummary(){
   {label:"Minggu ini",a:weekStart,b:now,pa:prevWeekStart,pb:prevWeekEnd},
   {label:"Bulan ini",a:monthStart,b:now,pa:prevMonthStart,pb:compareMonthEnd}
  ];
- const filter=$("storeFilter").value;
+ const filter=$("storeFilter").value,scoped=apiOrders.filter(o=>(filter==="all"||(o.store||"dutakita")===filter));
  el.innerHTML='<div class="period-strip">'+periods.map(p=>{
-  const scoped=apiOrders.filter(o=>(filter==="all"||(o.store||"dutakita")===filter));
   const cur=aggregate(scoped.filter(o=>inRange(o,p.a,p.b))),prev=aggregate(scoped.filter(o=>inRange(o,p.pa,p.pb)));
   return '<div class="period-card period-inline"><div class="period-head"><b>'+p.label+'</b>'+change(cur.laba,prev.laba)+'</div><strong class="period-inline-profit">'+fmtMoney(cur.laba)+'</strong><div class="period-inline-meta">'+cur.count+' pesanan · omzet '+fmtMoney(cur.omzet)+'</div><div class="period-inline-meta">Modal '+fmtMoney(cur.modal)+' · biaya '+fmtMoney(cur.biaya+cur.packing)+'</div></div>';
  }).join("")+'</div><div class="period-compare-note">Persentase menunjukkan perubahan laba dibanding periode pembanding: hari sebelumnya, minggu sebelumnya, atau bulan sebelumnya pada jumlah hari yang sama. Sumber: pesanan Shopee API saja.</div>';
