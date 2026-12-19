@@ -156,6 +156,8 @@ a{color:#176238;font-weight:750}
       </div>
       <div class="section-title"><h3>Daftar pedagang</h3><button id="adminRefresh">Muat ulang</button></div>
       <div id="adminSellers"></div>
+      <div class="section-title"><h3>Komisi pedagang</h3><span class="pill" id="unpaidCommissionTotal">Belum disetor: Rp0</span></div>
+      <div id="adminCommissions"></div>
       <button id="adminLogout">Keluar admin</button>
     </div>
     <p class="muted" id="adminMessage" role="status"></p>
@@ -315,12 +317,28 @@ a{color:#176238;font-weight:750}
   }
   $("adminLogin").onclick=async()=>{const {error}=await db.auth.signInWithPassword({email:$("adminEmail").value.trim(),password:$("adminPassword").value});if(error){setMessage("adminMessage",error.message,true);return;}await checkAdmin();if(!isAdmin)setMessage("adminMessage","Akun ini belum diberi hak admin Volix Pasar.",true);};
   async function loadAdminData(){
-    const [s,c]=await Promise.all([db.from("pasar_sellers").select("id,shop_name,owner_name,whatsapp,stall_location,status,invite_code,commission_rate").order("created_at",{ascending:false}),db.from("pasar_categories").select("id,name").order("name")]);
-    if(s.error||c.error){setMessage("adminMessage",(s.error||c.error).message,true);return;}
+    const [s,c,comm]=await Promise.all([
+      db.from("pasar_sellers").select("id,shop_name,owner_name,whatsapp,stall_location,status,invite_code,commission_rate").order("created_at",{ascending:false}),
+      db.from("pasar_categories").select("id,name").order("name"),
+      db.from("pasar_commissions").select("id,order_id,seller_id,transaction_amount,commission_rate,commission_amount,status,created_at,pasar_sellers(shop_name)").order("created_at",{ascending:false}).limit(100)
+    ]);
+    if(s.error||c.error||comm.error){setMessage("adminMessage",(s.error||c.error||comm.error).message,true);return;}
     sellers=s.data||[];categories=c.data||[];
     $("productSeller").innerHTML=sellers.map(x=>'<option value="'+x.id+'">'+esc(x.shop_name)+'</option>').join("");
     $("productCategory").innerHTML='<option value="">Tanpa kategori</option>'+categories.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join("");
     $("adminSellers").innerHTML=sellers.map(x=>'<div class="order"><b>'+esc(x.shop_name)+'</b> <span class="pill">'+esc(x.status)+'</span><div class="muted">'+esc(x.owner_name)+' · '+esc(x.whatsapp)+' · Komisi '+x.commission_rate+'%</div>'+(x.invite_code?'<p>Kode undangan: <b>'+esc(x.invite_code)+'</b></p>':'')+'</div>').join("")||'<div class="empty">Belum ada pedagang.</div>';
+    const unpaid=(comm.data||[]).filter(x=>x.status==="unpaid").reduce((a,x)=>a+Number(x.commission_amount||0),0);
+    $("unpaidCommissionTotal").textContent="Belum disetor: "+rupiah(unpaid);
+    $("adminCommissions").innerHTML=(comm.data||[]).map(x=>'<div class="order"><div class="order-head"><span>'+esc(x.pasar_sellers?.shop_name||"Pedagang")+'</span><span class="pill">'+(x.status==="paid"?"Sudah disetor":"Belum disetor")+'</span></div><div class="muted">Transaksi '+rupiah(x.transaction_amount)+' · Komisi '+x.commission_rate+'%</div><b>'+rupiah(x.commission_amount)+'</b>'+(x.status==="unpaid"?'<div class="order-actions"><button data-paid="'+x.id+'" data-seller="'+x.seller_id+'" data-amount="'+x.commission_amount+'" data-order="'+x.order_id+'">Catat sudah disetor</button></div>':'')+'</div>').join("")||'<div class="empty">Belum ada transaksi selesai.</div>';
+    $("adminCommissions").querySelectorAll("[data-paid]").forEach(b=>b.onclick=async()=>{
+      if(!confirm("Catat komisi "+rupiah(b.dataset.amount)+" sudah disetor pedagang?"))return;
+      b.disabled=true;
+      const pay=await db.from("pasar_commission_payments").insert({seller_id:b.dataset.seller,amount:Number(b.dataset.amount),payment_method:"Setoran pedagang",reference_note:"Komisi pesanan "+b.dataset.order});
+      if(pay.error){setMessage("adminMessage",pay.error.message,true);b.disabled=false;return;}
+      const upd=await db.from("pasar_commissions").update({status:"paid",paid_at:new Date().toISOString()}).eq("id",b.dataset.paid);
+      if(upd.error){setMessage("adminMessage",upd.error.message,true);b.disabled=false;return;}
+      await loadAdminData();
+    });
   }
   $("addSeller").onclick=async()=>{
     const shop=$("newShop").value.trim(),owner=$("newOwner").value.trim(),phone=cleanPhone($("newWhatsapp").value);
