@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#14532d">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Volix Pasar">
 <title>Volix Pasar — Belanja Pasar dari Rumah</title>
 <meta name="description" content="Katalog pedagang pasar tradisional daerah Batang. Pesan langsung melalui WhatsApp pedagang.">
 <style>
@@ -49,7 +54,7 @@ a{color:#176238;font-weight:750}
 <body>
 <header>
   <div class="brand">VOLIX <span>PASAR</span></div>
-  <div class="header-actions"><button id="loginOpen">Login Pedagang</button><button id="adminOpen" class="dark">Admin</button></div>
+  <div class="header-actions"><button id="installApp" type="button">Pasang Volix</button><button id="loginOpen">Login Pedagang</button><button id="adminOpen" class="dark">Admin</button></div>
 </header>
 <main class="wrap">
   <section class="hero">
@@ -373,6 +378,37 @@ a{color:#176238;font-weight:750}
 
   loadCatalog();renderCart();
 })();
+
+// PWA: pemasangan opsional, website tetap dapat digunakan tanpa instalasi.
+(() => {
+  const installButton = document.getElementById("installApp");
+  let installPrompt = null;
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(err => console.warn("Service worker belum aktif:", err));
+    });
+  }
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    installPrompt = event;
+    installButton.textContent = "Pasang Volix";
+    installButton.classList.add("primary");
+  });
+  window.addEventListener("appinstalled", () => {
+    installPrompt = null;
+    installButton.textContent = "Volix terpasang";
+    installButton.disabled = true;
+  });
+  installButton.addEventListener("click", async () => {
+    if (installPrompt) {
+      installPrompt.prompt();
+      await installPrompt.userChoice;
+      installPrompt = null;
+      return;
+    }
+    alert("Cara menambahkan Volix Pasar ke layar utama:\n\nAndroid (Chrome): buka menu ⋮ lalu pilih 'Tambahkan ke layar utama' atau 'Install app'.\niPhone (Safari): tekan tombol Bagikan lalu pilih 'Add to Home Screen'.\n\nTidak wajib memasang aplikasi. Volix Pasar tetap bisa dibuka melalui link seperti biasa.");
+  });
+})(); 
 </script>
 </body>
 </html>
