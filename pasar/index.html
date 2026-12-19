@@ -31,7 +31,7 @@ button.primary,.primary{background:#16804a;color:white}button.dark{background:#1
 .seller-track{display:flex;gap:11px;width:max-content;animation:sellerScroll 34s linear infinite}
 .seller-marquee.paused .seller-track,.seller-marquee:hover .seller-track,.seller-marquee:focus-within .seller-track{animation-play-state:paused}
 .seller-card{width:172px;flex:0 0 172px;border:1px solid #e3ebe4;border-radius:13px;overflow:hidden;background:#fbfdfb;padding:0;text-align:left;color:#183d2a;white-space:normal}
-.seller-card .shop-art{height:86px;display:grid;place-items:center;text-align:center;padding:12px;font-size:12px;font-weight:700;color:#66766b;background:#eef2ee}
+.seller-card .shop-art{height:86px;display:grid;place-items:center;overflow:hidden;text-align:center;padding:12px;font-size:12px;font-weight:800;color:#315b40;background:linear-gradient(135deg,#e5f4e8,#c8e6ce)}.seller-card .shop-art img{width:100%;height:100%;object-fit:cover}.seller-card .shop-art span{padding:6px}
 .seller-card .shop-info{padding:9px}.seller-card strong{display:block;font-size:12px;line-height:1.35;min-height:31px}
 .seller-card small{display:block;color:#718078;font-size:10px;margin-top:5px}
 .seller-card .rep{color:#8a6514;font-weight:800}
@@ -135,6 +135,13 @@ a{color:#176238;font-weight:750}
     </div>
     <div id="sellerArea" class="hidden">
       <div class="note" id="sellerWelcome"></div>
+      <div class="panel" style="margin-top:12px">
+        <h3>Foto kios dan katalog saya</h3>
+        <p class="muted">Ganti foto kios dan foto setiap produk kapan saja. Gunakan gambar yang sesuai dengan barang yang dijual.</p>
+        <div class="field"><label>Foto kios</label><input id="sellerShopImage" type="file" accept="image/jpeg,image/png,image/webp"></div>
+        <div id="sellerImageMessage" class="muted"></div>
+        <div id="sellerProductImages"></div>
+      </div>
       <div id="sellerClaimArea" class="hidden">
         <p class="muted">Akun berhasil masuk. Masukkan kode undangan dari admin untuk menghubungkan akun dengan kios.</p>
         <div class="field"><label>Kode undangan kios</label><input id="claimInviteCode" placeholder="Kode dari admin Volix"></div>
@@ -217,7 +224,7 @@ a{color:#176238;font-weight:750}
   async function loadCatalog(){
     $("products").innerHTML='<div class="empty">Memuat katalog pasar…</div>';
     const [s,c] = await Promise.all([
-      db.from("pasar_sellers").select("id,shop_name,whatsapp,stall_location").eq("status","active").order("shop_name"),
+      db.from("pasar_sellers").select("id,shop_name,whatsapp,stall_location,image_url").eq("status","active").order("shop_name"),
       db.from("pasar_categories").select("id,name,slug").eq("is_active",true).order("sort_order")
     ]);
     if(s.error || c.error){$("products").innerHTML='<div class="empty">Katalog belum dapat dimuat. Admin perlu mengaktifkan pasar dan mengisi produk terlebih dahulu.</div>';setMessage("authMessage",(s.error||c.error).message,true);return;}
@@ -236,7 +243,7 @@ a{color:#176238;font-weight:750}
   function renderSellerStrip(){
     const track=$("sellerTrack");
     if(!sellers.length){track.innerHTML='<div class="empty">Belum ada kios aktif.</div>';return;}
-    const card=s=>'<button class="seller-card" type="button" data-seller-card="'+s.id+'"><div class="shop-art">Foto kios asli belum diunggah</div><div class="shop-info"><strong>'+esc(s.shop_name)+'</strong><small>'+esc(s.stall_location||"Pasar Sengon Subah")+'</small><small class="rep">Belum ada ulasan</small></div></button>';
+    const card=s=>'<button class="seller-card" type="button" data-seller-card="'+s.id+'"><div class="shop-art">'+(s.image_url?'<img src="'+esc(s.image_url)+'" alt="Foto '+esc(s.shop_name)+'" loading="lazy">':'<span>'+esc(s.shop_name)+'</span>')+'</div><div class="shop-info"><strong>'+esc(s.shop_name)+'</strong><small>'+esc(s.stall_location||"Pasar Sengon Subah")+'</small><small class="rep">Belum ada ulasan</small></div></button>';
     const cards=sellers.map(card).join("");
     track.innerHTML=cards+cards;
     track.querySelectorAll("[data-seller-card]").forEach(b=>b.addEventListener("click",()=>selectSeller(b.dataset.sellerCard)));
@@ -326,7 +333,7 @@ a{color:#176238;font-weight:750}
   async function loadSellerArea(){
     const {data:{user}}=await db.auth.getUser();
     if(!user){toggle("sellerArea",false);$("authForms").classList.remove("hidden");return;}
-    const {data,error}=await db.from("pasar_sellers").select("id,shop_name,stall_location").eq("owner_user_id",user.id).maybeSingle();
+    const {data,error}=await db.from("pasar_sellers").select("id,shop_name,stall_location,image_url").eq("owner_user_id",user.id).maybeSingle();
     toggle("sellerArea",true);$("authForms").classList.add("hidden");
     if(error||!data){
       currentSeller=null;
@@ -337,7 +344,49 @@ a{color:#176238;font-weight:750}
     $("sellerWelcome").textContent="Masuk sebagai "+data.shop_name+(data.stall_location?" · "+data.stall_location:"");
     toggle("sellerClaimArea",false);toggle("sellerOrderArea",true);
     await loadSellerOrders();
+    await loadSellerProductImages();
   }
+
+  async function uploadPasarImage(file, path){
+    if(!file || !/^image\/(jpeg|png|webp)$/.test(file.type)) throw new Error("Pilih gambar JPG, PNG, atau WebP.");
+    if(file.size>5*1024*1024) throw new Error("Ukuran gambar maksimal 5 MB.");
+    const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+    const clean=path.replace(/\.[a-z0-9]+$/i,"")+"."+ext;
+    const {error}=await db.storage.from("pasar-images").upload(clean,file,{upsert:true,contentType:file.type,cacheControl:"3600"});
+    if(error)throw error;
+    const {data}=db.storage.from("pasar-images").getPublicUrl(clean);
+    return data.publicUrl;
+  }
+  async function loadSellerProductImages(){
+    if(!currentSeller)return;
+    const {data,error}=await db.from("pasar_products").select("id,name,unit,image_url").eq("seller_id",currentSeller.id).order("name");
+    if(error){$("sellerProductImages").textContent=error.message;return;}
+    $("sellerProductImages").innerHTML=(data||[]).map(p=>'<div class="order"><b>'+esc(p.name)+'</b><div class="muted">'+esc(p.unit)+'</div>'+(p.image_url?'<img src="'+esc(p.image_url)+'" alt="'+esc(p.name)+'" style="width:90px;height:70px;object-fit:cover;border-radius:9px;margin-top:8px">':'')+'<div class="field"><label>Ganti foto produk</label><input type="file" accept="image/jpeg,image/png,image/webp" data-product-image="'+p.id+'"></div></div>').join("")||'<div class="empty">Belum ada produk.</div>';
+    $("sellerProductImages").querySelectorAll("[data-product-image]").forEach(input=>input.addEventListener("change",async()=>{
+      const file=input.files?.[0];if(!file)return;
+      input.disabled=true;$("sellerImageMessage").textContent="Mengunggah foto produk…";
+      try{
+        const url=await uploadPasarImage(file,currentSeller.id+"/products/"+input.dataset.productImage);
+        const {error:updateError}=await db.from("pasar_products").update({image_url:url}).eq("id",input.dataset.productImage).eq("seller_id",currentSeller.id);
+        if(updateError)throw updateError;
+        $("sellerImageMessage").textContent="Foto produk berhasil diperbarui.";
+        await loadCatalog();await loadSellerProductImages();
+      }catch(e){$("sellerImageMessage").textContent=e.message||"Gagal mengunggah foto.";input.disabled=false;}
+    }));
+  }
+  $("sellerShopImage").addEventListener("change",async()=>{
+    const file=$("sellerShopImage").files?.[0];if(!file||!currentSeller)return;
+    $("sellerShopImage").disabled=true;$("sellerImageMessage").textContent="Mengunggah foto kios…";
+    try{
+      const url=await uploadPasarImage(file,currentSeller.id+"/shop");
+      const {error}=await db.rpc("pasar_update_seller_image",{p_image_url:url});
+      if(error)throw error;
+      $("sellerImageMessage").textContent="Foto kios berhasil diperbarui.";
+      await loadCatalog();await loadSellerArea();
+    }catch(e){$("sellerImageMessage").textContent=e.message||"Gagal mengunggah foto kios.";}
+    finally{$("sellerShopImage").disabled=false;}
+  });
+
   async function loadSellerOrders(){
     if(!currentSeller)return;
     const {data:orders,error}=await db.from("pasar_orders").select("id,order_code,customer_name,customer_whatsapp,fulfillment_method,delivery_address,notes,subtotal,delivery_fee,status,created_at,pasar_order_items(product_name,unit,quantity,line_total)").eq("seller_id",currentSeller.id).order("created_at",{ascending:false}).limit(50);
