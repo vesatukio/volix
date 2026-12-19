@@ -104,8 +104,15 @@ a{color:#176238;font-weight:750}
     </div>
     <div id="sellerArea" class="hidden">
       <div class="note" id="sellerWelcome"></div>
+      <div id="sellerClaimArea" class="hidden">
+        <p class="muted">Akun berhasil masuk. Masukkan kode undangan dari admin untuk menghubungkan akun dengan kios.</p>
+        <div class="field"><label>Kode undangan kios</label><input id="claimInviteCode" placeholder="Kode dari admin Volix"></div>
+        <button id="claimSeller" class="primary">Hubungkan akun dengan kios</button>
+      </div>
+      <div id="sellerOrderArea">
       <div class="section-title"><h3>Pesanan masuk</h3><button id="sellerRefresh">Muat ulang</button></div>
       <div id="sellerOrders"></div>
+      </div>
       <button id="sellerLogout">Keluar</button>
     </div>
     <p class="muted" id="authMessage" role="status"></p>
@@ -256,9 +263,15 @@ a{color:#176238;font-weight:750}
     const {data:{user}}=await db.auth.getUser();
     if(!user){toggle("sellerArea",false);$("authForms").classList.remove("hidden");return;}
     const {data,error}=await db.from("pasar_sellers").select("id,shop_name,stall_location").eq("owner_user_id",user.id).maybeSingle();
-    if(error||!data){toggle("sellerArea",false);$("authForms").classList.remove("hidden");return;}
-    currentSeller=data;toggle("sellerArea",true);$("authForms").classList.add("hidden");
+    toggle("sellerArea",true);$("authForms").classList.add("hidden");
+    if(error||!data){
+      currentSeller=null;
+      $("sellerWelcome").textContent="Akun masuk. Hubungkan akun ke kios menggunakan kode undangan admin.";
+      toggle("sellerClaimArea",true);toggle("sellerOrderArea",false);return;
+    }
+    currentSeller=data;
     $("sellerWelcome").textContent="Masuk sebagai "+data.shop_name+(data.stall_location?" · "+data.stall_location:"");
+    toggle("sellerClaimArea",false);toggle("sellerOrderArea",true);
     await loadSellerOrders();
   }
   async function loadSellerOrders(){
@@ -269,6 +282,14 @@ a{color:#176238;font-weight:750}
     $("sellerOrders").innerHTML=orders.map(o=>'<div class="order"><div class="order-head"><span>'+esc(o.order_code)+'</span><span class="pill">'+esc(o.status)+'</span></div><div class="muted">'+esc(o.customer_name)+' · '+esc(o.customer_whatsapp)+' · '+new Date(o.created_at).toLocaleString("id-ID")+'</div><p>'+o.pasar_order_items.map(i=>esc(i.product_name)+' '+i.quantity+' '+esc(i.unit)+' — '+rupiah(i.line_total)).join('<br>')+'</p><b>'+rupiah(o.subtotal)+'</b><div class="muted">'+(o.fulfillment_method==="pickup"?"Ambil sendiri":"Diantar: "+esc(o.delivery_address||""))+'</div>'+(o.notes?'<div class="muted">Catatan: '+esc(o.notes)+'</div>':'')+'<div class="order-actions">'+(o.status==="pending"?'<button data-status="confirmed" data-id="'+o.id+'">Konfirmasi</button>':'')+(o.status==="confirmed"?'<button data-status="preparing" data-id="'+o.id+'">Siapkan barang</button>':'')+(o.status==="preparing"?'<button class="primary" data-status="completed" data-id="'+o.id+'">Selesai & hitung komisi</button>':'')+(o.status!=="completed"&&o.status!=="cancelled"?'<button data-status="cancelled" data-id="'+o.id+'">Batalkan</button>':'')+'</div></div>').join("");
     $("sellerOrders").querySelectorAll("[data-status]").forEach(b=>b.onclick=async()=>{b.disabled=true;const {error}=await db.from("pasar_orders").update({status:b.dataset.status}).eq("id",b.dataset.id);if(error)alert(error.message);await loadSellerOrders();});
   }
+  $("claimSeller").onclick=async()=>{
+    const code=$("claimInviteCode").value.trim();
+    if(!code){setMessage("authMessage","Masukkan kode undangan.",true);return;}
+    const {data,error}=await db.rpc("pasar_claim_seller",{p_invite_code:code.toUpperCase()});
+    if(error){setMessage("authMessage",error.message,true);return;}
+    setMessage("authMessage","Akun berhasil dihubungkan ke "+data.shop_name+".");
+    await loadSellerArea();
+  };
   $("sellerRefresh").onclick=loadSellerOrders;
   $("sellerLogin").onclick=async()=>{setMessage("authMessage","Memeriksa akun…");const {error}=await db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error){setMessage("authMessage",error.message,true);return;}setMessage("authMessage","Login berhasil.");await loadSellerArea();await checkAdmin();};
   $("sellerSignup").onclick=async()=>{
