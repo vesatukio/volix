@@ -22,7 +22,24 @@ button.primary,.primary{background:#16804a;color:white}button.dark{background:#1
 .hero{background:linear-gradient(90deg,rgba(10,55,30,.94) 0%,rgba(10,55,30,.82) 45%,rgba(10,55,30,.15) 100%),url('https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1600&q=85') center/cover;color:#fff;border-radius:22px;padding:30px;margin:4px 0 18px;position:relative;overflow:hidden;min-height:245px;display:flex;flex-direction:column;justify-content:center}
 .hero h1{font-size:clamp(24px,4vw,34px);margin:0 0 8px}.hero p{margin:0;max-width:650px;color:#effff3;line-height:1.6}
 .hero .market-place{display:inline-flex;flex-direction:column;gap:3px;align-self:flex-start;margin-top:17px;padding:9px 14px;border-radius:12px;background:#facc15;color:#173b22;font-weight:900;box-shadow:0 5px 16px #0002}
+
 .hero .market-place small{font-size:12px;font-weight:750}
+.seller-strip{margin:0 0 18px;background:#fff;border:1px solid #e0e9e2;border-radius:17px;padding:13px;box-shadow:0 4px 14px #173d2509}
+.seller-strip-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.seller-strip-head h2{font-size:16px;margin:0}.seller-strip-head button{padding:7px 11px;font-size:12px}
+.seller-marquee{overflow:hidden;position:relative;touch-action:pan-y}
+.seller-track{display:flex;gap:11px;width:max-content;animation:sellerScroll 34s linear infinite}
+.seller-marquee.paused .seller-track,.seller-marquee:hover .seller-track,.seller-marquee:focus-within .seller-track{animation-play-state:paused}
+.seller-card{width:172px;flex:0 0 172px;border:1px solid #e3ebe4;border-radius:13px;overflow:hidden;background:#fbfdfb;padding:0;text-align:left;color:#183d2a;white-space:normal}
+.seller-card .shop-art{height:86px;display:grid;place-items:center;font-size:42px;background:linear-gradient(135deg,#e4f3df,#f8edcf)}
+.seller-card .shop-info{padding:9px}.seller-card strong{display:block;font-size:12px;line-height:1.35;min-height:31px}
+.seller-card small{display:block;color:#718078;font-size:10px;margin-top:5px}
+.seller-card .rep{color:#8a6514;font-weight:800}
+.seller-card.selected{outline:2px solid #16804a;background:#f0faf2}
+@keyframes sellerScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.seller-selection{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 5px;font-size:12px;color:#64756a}
+@media(prefers-reduced-motion:reduce){.seller-track{animation:none}}
+
 .cart h2:before{content:"🛒 ";}
 .toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0}.toolbar input,.toolbar select{flex:1;min-width:160px}
 input,select,textarea{width:100%;padding:11px 12px;border:1px solid #d4dfd7;border-radius:10px;background:#fff;color:#172b24;min-height:43px}
@@ -65,7 +82,11 @@ a{color:#176238;font-weight:750}
     <div class="market-place">📍 Pasar Sengon Subah<small>Pasar Subah, Kec. Subah, Kab. Batang, Jawa Tengah</small></div>
   </section>
 
-
+  <section class="seller-strip" aria-label="Kios pedagang pasar">
+    <div class="seller-strip-head"><h2>Jelajahi kios pedagang</h2><button id="pauseSellers" type="button" aria-pressed="false">Ⅱ Jeda gerak</button></div>
+    <div class="seller-marquee" id="sellerMarquee"><div class="seller-track" id="sellerTrack"><div class="empty">Memuat kios pedagang…</div></div></div>
+    <div class="seller-selection"><span id="sellerHint">Sentuh kios untuk melihat semua produknya.</span><button id="allSellers" type="button">Semua kios</button></div>
+  </section>
 
   <div class="toolbar">
     <input id="search" placeholder="Cari beras, telur, sayur, bumbu..." aria-label="Cari produk">
@@ -209,12 +230,48 @@ a{color:#176238;font-weight:750}
     } else products=[];
     $("sellerFilter").innerHTML='<option value="">Semua pedagang</option>'+sellers.map(x=>'<option value="'+x.id+'">'+esc(x.shop_name)+'</option>').join("");
     $("categoryFilter").innerHTML='<option value="">Semua kategori</option>'+categories.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join("");
+    renderSellerStrip();
     renderProducts();
+  }
+  function sellerEmoji(name){
+    const n=(name||"").toLowerCase();
+    if(n.includes("sayur")||n.includes("sri"))return "🥬";
+    if(n.includes("buah")||n.includes("berkah"))return "🍌";
+    if(n.includes("sembako")||n.includes("haji"))return "🛒";
+    if(n.includes("ikan")||n.includes("topan"))return "🐟";
+    if(n.includes("plastik")||n.includes("andini"))return "🧺";
+    if(n.includes("duta"))return "💡";
+    return "🏪";
+  }
+  function renderSellerStrip(){
+    const track=$("sellerTrack");
+    if(!sellers.length){track.innerHTML='<div class="empty">Belum ada kios aktif.</div>';return;}
+    const card=s=>'<button class="seller-card" type="button" data-seller-card="'+s.id+'"><div class="shop-art">'+sellerEmoji(s.shop_name)+'</div><div class="shop-info"><strong>'+esc(s.shop_name)+'</strong><small>'+esc(s.stall_location||"Pasar Sengon Subah")+'</small><small class="rep">★ Belum ada ulasan</small></div></button>';
+    const cards=sellers.map(card).join("");
+    track.innerHTML=cards+cards;
+    track.querySelectorAll("[data-seller-card]").forEach(b=>b.addEventListener("click",()=>selectSeller(b.dataset.sellerCard)));
+    updateSellerSelection();
+  }
+  function selectSeller(id){
+    $("sellerFilter").value=id;
+    $("search").value="";
+    renderProducts();
+    updateSellerSelection();
+    $("products").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  function updateSellerSelection(){
+    const id=$("sellerFilter").value;
+    const s=sellers.find(x=>x.id===id);
+    $("sellerHint").textContent=s?"Menampilkan semua produk: "+s.shop_name:"Sentuh kios untuk melihat semua produknya.";
+    document.querySelectorAll("[data-seller-card]").forEach(b=>b.classList.toggle("selected",!!id&&b.dataset.sellerCard===id));
   }
   function renderProducts(){
     const q=$("search").value.trim().toLowerCase(), sellerId=$("sellerFilter").value, catId=$("categoryFilter").value;
     const list=products.filter(p=>(!q || (p.name+" "+(p.description||"")).toLowerCase().includes(q)) && (!sellerId||p.seller_id===sellerId) && (!catId||p.category_id===catId));
+    const chosen=sellers.find(s=>s.id===sellerId);
     $("productCount").textContent=list.length+" produk";
+    const heading=document.querySelector(".section-title h2");
+    if(heading)heading.textContent=chosen?"Produk "+chosen.shop_name:"Produk pedagang";
     if(!list.length){$("products").innerHTML='<div class="empty" style="grid-column:1/-1">Belum ada produk yang cocok. Katalog akan bertambah setelah admin mendaftarkan pedagang dan barang.</div>';return;}
     $("products").innerHTML=list.map(p=>{
       const seller=sellers.find(s=>s.id===p.seller_id);
@@ -234,7 +291,11 @@ a{color:#176238;font-weight:750}
     $("cartLines").querySelectorAll("[data-plus]").forEach(b=>b.onclick=()=>changeQty(b.dataset.plus,1));
   }
   $("fulfillment").addEventListener("change",()=>toggle("addressField",$("fulfillment").value==="delivery"));
-  $("search").addEventListener("input",renderProducts);$("sellerFilter").addEventListener("change",renderProducts);$("categoryFilter").addEventListener("change",renderProducts);
+  $("search").addEventListener("input",renderProducts);
+  $("sellerFilter").addEventListener("change",()=>{renderProducts();updateSellerSelection();});
+  $("categoryFilter").addEventListener("change",renderProducts);
+  $("pauseSellers").addEventListener("click",()=>{const box=$("sellerMarquee"),paused=box.classList.toggle("paused");$("pauseSellers").textContent=paused?"▶ Lanjut gerak":"Ⅱ Jeda gerak";$("pauseSellers").setAttribute("aria-pressed",String(paused));});
+  $("allSellers").addEventListener("click",()=>{$("sellerFilter").value="";$("search").value="";renderProducts();updateSellerSelection();});
 
   $("checkout").addEventListener("click",async()=>{
     const rows=[...cart.values()];
