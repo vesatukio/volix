@@ -19,9 +19,11 @@ header{background:linear-gradient(120deg,#14532d,#16804a);color:#fff;padding:16p
 button,.btn{border:0;border-radius:11px;padding:11px 14px;font-weight:750;cursor:pointer;background:#e6efe8;color:#17442c}
 button.primary,.primary{background:#16804a;color:white}button.dark{background:#17442c;color:#fff}button:disabled{opacity:.5;cursor:not-allowed}
 .wrap{max-width:1120px;margin:auto;padding:18px 18px 50px}
-.hero{background:linear-gradient(125deg,#14532d,#23834f);color:#fff;border-radius:22px;padding:25px;margin:4px 0 18px;position:relative;overflow:hidden}
-.hero:after{content:"";position:absolute;width:180px;height:180px;border-radius:50%;background:#ffffff12;right:-40px;top:-65px}
-.hero h1{font-size:clamp(24px,4vw,34px);margin:0 0 8px}.hero p{margin:0;max-width:650px;color:#dcfce7;line-height:1.6}
+.hero{background:linear-gradient(90deg,rgba(10,55,30,.94) 0%,rgba(10,55,30,.82) 45%,rgba(10,55,30,.15) 100%),url('https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1600&q=85') center/cover;color:#fff;border-radius:22px;padding:30px;margin:4px 0 18px;position:relative;overflow:hidden;min-height:245px;display:flex;flex-direction:column;justify-content:center}
+.hero h1{font-size:clamp(24px,4vw,34px);margin:0 0 8px}.hero p{margin:0;max-width:650px;color:#effff3;line-height:1.6}
+.hero .market-place{display:inline-flex;flex-direction:column;gap:3px;align-self:flex-start;margin-top:17px;padding:9px 14px;border-radius:12px;background:#facc15;color:#173b22;font-weight:900;box-shadow:0 5px 16px #0002}
+.hero .market-place small{font-size:12px;font-weight:750}
+.cart h2:before{content:"🛒 ";}
 .toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0}.toolbar input,.toolbar select{flex:1;min-width:160px}
 input,select,textarea{width:100%;padding:11px 12px;border:1px solid #d4dfd7;border-radius:10px;background:#fff;color:#172b24;min-height:43px}
 textarea{min-height:78px;resize:vertical}
@@ -60,6 +62,7 @@ a{color:#176238;font-weight:750}
   <section class="hero">
     <h1>Belanja pasar, lebih mudah.</h1>
     <p>Temukan kebutuhan harian dari pedagang pasar tradisional daerah Batang. Pilih barang, lalu pesan langsung ke WhatsApp pedagang.</p>
+    <div class="market-place">📍 Pasar Sengon Subah<small>Pasar Subah, Kec. Subah, Kab. Batang, Jawa Tengah</small></div>
   </section>
 
   <div class="demo-banner"><strong>Etalase contoh Volix Pasar.</strong> Nama kios, foto, harga, dan stok pada produk bertanda CONTOH hanya simulasi untuk memperlihatkan tampilan toko. Belum tersedia untuk dipesan.</div>
