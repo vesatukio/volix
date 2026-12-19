@@ -135,6 +135,12 @@ a{color:#176238;font-weight:750}
     </div>
     <div id="sellerArea" class="hidden">
       <div class="note" id="sellerWelcome"></div>
+      <div id="sellerClaimArea" class="hidden">
+        <p class="muted">Akun berhasil masuk. Masukkan kode undangan dari admin untuk menghubungkan akun dengan kios.</p>
+        <div class="field"><label>Kode undangan kios</label><input id="claimInviteCode" placeholder="Kode dari admin Volix"></div>
+        <button id="claimSeller" class="primary">Hubungkan akun dengan kios</button>
+      </div>
+      <div id="sellerOrderArea">
       <div class="panel" style="margin-top:12px">
         <h3>Foto kios dan katalog saya</h3>
         <p class="muted">Ganti foto kios dan foto setiap produk kapan saja. Gunakan gambar yang sesuai dengan barang yang dijual.</p>
@@ -142,12 +148,6 @@ a{color:#176238;font-weight:750}
         <div id="sellerImageMessage" class="muted"></div>
         <div id="sellerProductImages"></div>
       </div>
-      <div id="sellerClaimArea" class="hidden">
-        <p class="muted">Akun berhasil masuk. Masukkan kode undangan dari admin untuk menghubungkan akun dengan kios.</p>
-        <div class="field"><label>Kode undangan kios</label><input id="claimInviteCode" placeholder="Kode dari admin Volix"></div>
-        <button id="claimSeller" class="primary">Hubungkan akun dengan kios</button>
-      </div>
-      <div id="sellerOrderArea">
       <div class="section-title"><h3>Pesanan masuk</h3><button id="sellerRefresh">Muat ulang</button></div>
       <div id="sellerOrders"></div>
       </div>
