@@ -31,7 +31,7 @@ button.primary,.primary{background:#16804a;color:white}button.dark{background:#1
 .seller-track{display:flex;gap:11px;width:max-content;animation:sellerScroll 34s linear infinite}
 .seller-marquee.paused .seller-track,.seller-marquee:hover .seller-track,.seller-marquee:focus-within .seller-track{animation-play-state:paused}
 .seller-card{width:172px;flex:0 0 172px;border:1px solid #e3ebe4;border-radius:13px;overflow:hidden;background:#fbfdfb;padding:0;text-align:left;color:#183d2a;white-space:normal}
-.seller-card .shop-art{height:86px;display:grid;place-items:center;font-size:42px;background:linear-gradient(135deg,#e4f3df,#f8edcf)}
+.seller-card .shop-art{height:86px;display:grid;place-items:center;text-align:center;padding:12px;font-size:12px;font-weight:700;color:#66766b;background:#eef2ee}
 .seller-card .shop-info{padding:9px}.seller-card strong{display:block;font-size:12px;line-height:1.35;min-height:31px}
 .seller-card small{display:block;color:#718078;font-size:10px;margin-top:5px}
 .seller-card .rep{color:#8a6514;font-weight:800}
@@ -63,7 +63,7 @@ textarea{min-height:78px;resize:vertical}
 .admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .order{border:1px solid #e2eae4;border-radius:12px;padding:12px;margin:9px 0}.order-head{display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:13px}
 .order-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.order-actions button{font-size:12px;padding:8px}
-.pill{display:inline-block;background:#e8f5eb;color:#176238;padding:4px 8px;border-radius:30px;font-size:11px;font-weight:800}.demo-banner{margin:0 0 14px;padding:11px 14px;border:1px solid #f3d28b;background:#fff8e7;color:#805b12;border-radius:12px;font-size:13px;line-height:1.5}.demo-tag{display:inline-block;background:#fff1c7;color:#805b12;border-radius:20px;padding:3px 7px;font-size:10px;font-weight:850;margin-bottom:6px}.product .description{font-size:11px;color:#68786e;line-height:1.45;min-height:32px;margin-top:5px}
+.pill{display:inline-block;background:#e8f5eb;color:#176238;padding:4px 8px;border-radius:30px;font-size:11px;font-weight:800}.demo-banner{margin:0 0 14px;padding:11px 14px;border:1px solid #f3d28b;background:#fff8e7;color:#805b12;border-radius:12px;font-size:13px;line-height:1.5}.product .description{font-size:11px;color:#68786e;line-height:1.45;min-height:32px;margin-top:5px}
 footer{text-align:center;color:#738078;font-size:12px;padding:20px}
 a{color:#176238;font-weight:750}
 @media(max-width:850px){.layout{grid-template-columns:1fr}.cart{position:static;order:-1}.products{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -233,20 +233,10 @@ a{color:#176238;font-weight:750}
     renderSellerStrip();
     renderProducts();
   }
-  function sellerEmoji(name){
-    const n=(name||"").toLowerCase();
-    if(n.includes("sayur")||n.includes("sri"))return "🥬";
-    if(n.includes("buah")||n.includes("berkah"))return "🍌";
-    if(n.includes("sembako")||n.includes("haji"))return "🛒";
-    if(n.includes("ikan")||n.includes("topan"))return "🐟";
-    if(n.includes("plastik")||n.includes("andini"))return "🧺";
-    if(n.includes("duta"))return "💡";
-    return "🏪";
-  }
   function renderSellerStrip(){
     const track=$("sellerTrack");
     if(!sellers.length){track.innerHTML='<div class="empty">Belum ada kios aktif.</div>';return;}
-    const card=s=>'<button class="seller-card" type="button" data-seller-card="'+s.id+'"><div class="shop-art">'+sellerEmoji(s.shop_name)+'</div><div class="shop-info"><strong>'+esc(s.shop_name)+'</strong><small>'+esc(s.stall_location||"Pasar Sengon Subah")+'</small><small class="rep">★ Belum ada ulasan</small></div></button>';
+    const card=s=>'<button class="seller-card" type="button" data-seller-card="'+s.id+'"><div class="shop-art">Foto kios asli belum diunggah</div><div class="shop-info"><strong>'+esc(s.shop_name)+'</strong><small>'+esc(s.stall_location||"Pasar Sengon Subah")+'</small><small class="rep">Belum ada ulasan</small></div></button>';
     const cards=sellers.map(card).join("");
     track.innerHTML=cards+cards;
     track.querySelectorAll("[data-seller-card]").forEach(b=>b.addEventListener("click",()=>selectSeller(b.dataset.sellerCard)));
@@ -275,8 +265,9 @@ a{color:#176238;font-weight:750}
     if(!list.length){$("products").innerHTML='<div class="empty" style="grid-column:1/-1">Belum ada produk yang cocok. Katalog akan bertambah setelah admin mendaftarkan pedagang dan barang.</div>';return;}
     $("products").innerHTML=list.map(p=>{
       const seller=sellers.find(s=>s.id===p.seller_id);
-      return '<article class="product">'+(p.image_url?'<img src="'+esc(p.image_url)+'" alt="'+esc(p.name)+'" loading="lazy" onerror="this.style.display=\'none\'">':'<div style="height:135px;background:#edf5ee;display:grid;place-items:center;color:#8ba391;font-size:34px">🧺</div>')+
-      '<div class="pbody">'+(seller?.shop_name?.startsWith("CONTOH •")?'<span class="demo-tag">CONTOH DEMO</span>':'')+'<h3>'+esc(p.name)+'</h3><div class="muted">'+esc(seller?.shop_name||"Pedagang pasar")+' · '+esc(p.unit)+'</div><div class="price">'+rupiah(p.price)+' / '+esc(p.unit)+'</div><div class="description">'+esc(p.description||"")+'</div>'+(seller?.shop_name?.startsWith("CONTOH •")?'<button disabled title="Produk simulasi, belum dapat dipesan">Contoh tampilan</button>':'<button class="primary" data-add="'+p.id+'">Tambah ke keranjang</button>')+'</div></article>';
+      const productName=String(p.name||"").replace(/^CONTOH\\s*[•·:-]\\s*/i,"");
+      return '<article class="product">'+(p.image_url?'<img src="'+esc(p.image_url)+'" alt="'+esc(productName)+'" loading="lazy" onerror="this.style.display=\'none\'">':'<div style="height:135px;background:#edf5ee"></div>')+
+      '<div class="pbody"><h3>'+esc(productName)+'</h3><div class="muted">'+esc(seller?.shop_name||"Pedagang pasar")+' · '+esc(p.unit)+'</div><div class="price">'+rupiah(p.price)+' / '+esc(p.unit)+'</div><div class="description">'+esc(p.description||"")+'</div><button class="primary" data-add="'+p.id+'">Tambah ke keranjang</button></div></article>';
     }).join("");
     $("products").querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>addToCart(b.dataset.add)));
   }
