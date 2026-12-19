@@ -39,7 +39,7 @@ textarea{min-height:78px;resize:vertical}
 .admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .order{border:1px solid #e2eae4;border-radius:12px;padding:12px;margin:9px 0}.order-head{display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:13px}
 .order-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.order-actions button{font-size:12px;padding:8px}
-.pill{display:inline-block;background:#e8f5eb;color:#176238;padding:4px 8px;border-radius:30px;font-size:11px;font-weight:800}
+.pill{display:inline-block;background:#e8f5eb;color:#176238;padding:4px 8px;border-radius:30px;font-size:11px;font-weight:800}.demo-banner{margin:0 0 14px;padding:11px 14px;border:1px solid #f3d28b;background:#fff8e7;color:#805b12;border-radius:12px;font-size:13px;line-height:1.5}.demo-tag{display:inline-block;background:#fff1c7;color:#805b12;border-radius:20px;padding:3px 7px;font-size:10px;font-weight:850;margin-bottom:6px}.product .description{font-size:11px;color:#68786e;line-height:1.45;min-height:32px;margin-top:5px}
 footer{text-align:center;color:#738078;font-size:12px;padding:20px}
 a{color:#176238;font-weight:750}
 @media(max-width:850px){.layout{grid-template-columns:1fr}.cart{position:static;order:-1}.products{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -57,7 +57,7 @@ a{color:#176238;font-weight:750}
     <p>Temukan kebutuhan harian dari pedagang pasar tradisional daerah Batang. Pilih barang, lalu pesan langsung ke WhatsApp pedagang.</p>
   </section>
 
-  <div class="toolbar">
+  <div class="demo-banner"><b>Etalase contoh Volix Pasar.</b> Nama kios, foto, harga, dan stok pada produk bertanda CONTOH hanya simulasi untuk memperlihatkan tampilan toko. Belum tersedia untuk dipesan.</div>\n  <div class="toolbar">
     <input id="search" placeholder="Cari beras, telur, sayur, bumbu..." aria-label="Cari produk">
     <select id="categoryFilter"><option value="">Semua kategori</option></select>
     <select id="sellerFilter"><option value="">Semua pedagang</option></select>
@@ -209,7 +209,7 @@ a{color:#176238;font-weight:750}
     $("products").innerHTML=list.map(p=>{
       const seller=sellers.find(s=>s.id===p.seller_id);
       return '<article class="product">'+(p.image_url?'<img src="'+esc(p.image_url)+'" alt="'+esc(p.name)+'" loading="lazy" onerror="this.style.display=\'none\'">':'<div style="height:135px;background:#edf5ee;display:grid;place-items:center;color:#8ba391;font-size:34px">🧺</div>')+
-      '<div class="pbody"><h3>'+esc(p.name)+'</h3><div class="muted">'+esc(seller?.shop_name||"Pedagang pasar")+' · '+esc(p.unit)+'</div><div class="price">'+rupiah(p.price)+' / '+esc(p.unit)+'</div><button class="primary" data-add="'+p.id+'">Tambah</button></div></article>';
+      '<div class="pbody">'+(seller?.shop_name?.startsWith("CONTOH •")?'<span class="demo-tag">CONTOH DEMO</span>':'')+'<h3>'+esc(p.name)+'</h3><div class="muted">'+esc(seller?.shop_name||"Pedagang pasar")+' · '+esc(p.unit)+'</div><div class="price">'+rupiah(p.price)+' / '+esc(p.unit)+'</div><div class="description">'+esc(p.description||"")+'</div>'+(seller?.shop_name?.startsWith("CONTOH •")?'<button disabled title="Produk simulasi, belum dapat dipesan">Contoh tampilan</button>':'<button class="primary" data-add="'+p.id+'">Tambah ke keranjang</button>')+'</div></article>';
     }).join("");
     $("products").querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>addToCart(b.dataset.add)));
   }
