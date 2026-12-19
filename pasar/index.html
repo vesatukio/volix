@@ -194,6 +194,11 @@ a{color:#176238;font-weight:750}
       </div>
       <div class="section-title"><h3>Daftar pedagang</h3><button id="adminRefresh">Muat ulang</button></div>
       <div id="adminSellers"></div>
+      <div class="panel" style="margin-top:14px">
+        <h3>Kelola foto kios dan 140 produk</h3>
+        <p class="muted">Admin dapat memasang atau mengganti gambar langsung ke katalog. Pedagang tetap dapat mengganti gambarnya sendiri setelah login. JPG, PNG, WebP maksimal 5 MB.</p>
+        <div id="adminImageManager"><div class="empty">Memuat daftar foto…</div></div>
+      </div>
       <div class="section-title"><h3>Komisi pedagang</h3><span class="pill" id="unpaidCommissionTotal">Belum disetor: Rp0</span></div>
       <div id="adminCommissions"></div>
       <button id="adminLogout">Keluar admin</button>
@@ -427,14 +432,38 @@ a{color:#176238;font-weight:750}
     if(isAdmin)await loadAdminData();
   }
   $("adminLogin").onclick=async()=>{const {error}=await db.auth.signInWithPassword({email:$("adminEmail").value.trim(),password:$("adminPassword").value});if(error){setMessage("adminMessage",error.message,true);return;}await checkAdmin();if(!isAdmin)setMessage("adminMessage","Akun ini belum diberi hak admin Volix Pasar.",true);};
+  function renderAdminImageManager(items){
+    const host=$("adminImageManager");
+    host.innerHTML=sellers.map(shop=>{
+      const rows=items.filter(p=>p.seller_id===shop.id);
+      return '<details style="border:1px solid #e3e9e5;border-radius:12px;padding:10px;margin:9px 0"><summary><b>'+esc(shop.shop_name)+'</b> · '+rows.filter(p=>p.image_url).length+'/'+rows.length+' foto produk</summary>'+
+        '<div class="field"><label>Foto kios '+esc(shop.shop_name)+'</label><input type="file" accept="image/jpeg,image/png,image/webp" data-admin-shop-image="'+shop.id+'"></div>'+
+        (shop.image_url?'<img src="'+esc(shop.image_url)+'" alt="Foto kios" style="width:120px;height:85px;object-fit:cover;border-radius:9px">':'<span class="muted">Foto kios belum dipasang</span>')+
+        rows.map(p=>'<div class="order" style="display:flex;gap:10px;align-items:center"><div style="min-width:0;flex:1"><b>'+esc(p.name)+'</b><div class="muted">'+esc(p.unit)+'</div><small class="muted">'+(p.image_url?'Foto tersedia':'Belum ada foto')+'</small></div>'+(p.image_url?'<img src="'+esc(p.image_url)+'" alt="" style="width:64px;height:54px;object-fit:cover;border-radius:8px">':'')+'<input type="file" accept="image/jpeg,image/png,image/webp" data-admin-product-image="'+p.id+'" aria-label="Foto '+esc(p.name)+'" style="max-width:150px"></div>').join("")+
+        '</details>';
+    }).join("")||'<div class="empty">Belum ada pedagang.</div>';
+    host.querySelectorAll("[data-admin-shop-image]").forEach(input=>input.addEventListener("change",async()=>{
+      const file=input.files?.[0];if(!file)return;input.disabled=true;setMessage("adminMessage","Mengunggah foto kios…");
+      try{const id=input.dataset.adminShopImage;const url=await uploadPasarImage(file,id+"/shop");const {error}=await db.rpc("pasar_admin_update_seller_image",{p_seller_id:id,p_image_url:url});if(error)throw error;setMessage("adminMessage","Foto kios berhasil dipasang.");await loadCatalog();await loadAdminData();}
+      catch(e){setMessage("adminMessage",e.message||"Gagal mengunggah foto kios.",true);input.disabled=false;}
+    }));
+    host.querySelectorAll("[data-admin-product-image]").forEach(input=>input.addEventListener("change",async()=>{
+      const file=input.files?.[0];if(!file)return;input.disabled=true;setMessage("adminMessage","Mengunggah foto produk…");
+      try{const id=input.dataset.adminProductImage;const p=items.find(x=>x.id===id);if(!p)throw new Error("Produk tidak ditemukan.");const url=await uploadPasarImage(file,p.seller_id+"/products/"+id);const {error}=await db.from("pasar_products").update({image_url:url}).eq("id",id).eq("seller_id",p.seller_id);if(error)throw error;setMessage("adminMessage","Foto produk "+p.name+" berhasil dipasang.");await loadCatalog();await loadAdminData();}
+      catch(e){setMessage("adminMessage",e.message||"Gagal mengunggah foto produk.",true);input.disabled=false;}
+    }));
+  }
+
   async function loadAdminData(){
-    const [s,c,comm]=await Promise.all([
-      db.from("pasar_sellers").select("id,shop_name,owner_name,whatsapp,stall_location,status,invite_code,commission_rate").order("created_at",{ascending:false}),
+    const [s,c,comm,prod]=await Promise.all([
+      db.from("pasar_sellers").select("id,shop_name,owner_name,whatsapp,stall_location,status,invite_code,commission_rate,image_url").order("created_at",{ascending:false}),
       db.from("pasar_categories").select("id,name").order("name"),
-      db.from("pasar_commissions").select("id,order_id,seller_id,transaction_amount,commission_rate,commission_amount,status,created_at,pasar_sellers(shop_name)").order("created_at",{ascending:false}).limit(100)
+      db.from("pasar_commissions").select("id,order_id,seller_id,transaction_amount,commission_rate,commission_amount,status,created_at,pasar_sellers(shop_name)").order("created_at",{ascending:false}).limit(100),
+      db.from("pasar_products").select("id,seller_id,name,unit,image_url").eq("is_available",true).order("name")
     ]);
-    if(s.error||c.error||comm.error){setMessage("adminMessage",(s.error||c.error||comm.error).message,true);return;}
+    if(s.error||c.error||comm.error||prod.error){setMessage("adminMessage",(s.error||c.error||comm.error||prod.error).message,true);return;}
     sellers=s.data||[];categories=c.data||[];
+    renderAdminImageManager(prod.data||[]);
     $("productSeller").innerHTML=sellers.map(x=>'<option value="'+x.id+'">'+esc(x.shop_name)+'</option>').join("");
     $("productCategory").innerHTML='<option value="">Tanpa kategori</option>'+categories.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join("");
     $("adminSellers").innerHTML=sellers.map(x=>'<div class="order"><b>'+esc(x.shop_name)+'</b> <span class="pill">'+esc(x.status)+'</span><div class="muted">'+esc(x.owner_name)+' · '+esc(x.whatsapp)+' · Komisi '+x.commission_rate+'%</div>'+(x.invite_code?'<p>Kode undangan: <b>'+esc(x.invite_code)+'</b></p>':'')+'</div>').join("")||'<div class="empty">Belum ada pedagang.</div>';
