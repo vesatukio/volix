@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#14532d">
+<title>Volix Pasar — Belanja Pasar dari Rumah</title>
+<meta name="description" content="Katalog pedagang pasar tradisional daerah Batang. Pesan langsung melalui WhatsApp pedagang.">
+<style>
+:root{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#172b24;background:#f4f8f5;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit}
+header{background:linear-gradient(120deg,#14532d,#16804a);color:#fff;padding:16px max(16px,calc((100% - 1120px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-weight:900;font-size:20px;letter-spacing:.2px}.brand span{color:#bbf7d0}.header-actions{display:flex;gap:8px;align-items:center}
+button,.btn{border:0;border-radius:11px;padding:11px 14px;font-weight:750;cursor:pointer;background:#e6efe8;color:#17442c}
+button.primary,.primary{background:#16804a;color:white}button.dark{background:#17442c;color:#fff}button:disabled{opacity:.5;cursor:not-allowed}
+.wrap{max-width:1120px;margin:auto;padding:18px 18px 50px}
+.hero{background:linear-gradient(125deg,#14532d,#23834f);color:#fff;border-radius:22px;padding:25px;margin:4px 0 18px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;width:180px;height:180px;border-radius:50%;background:#ffffff12;right:-40px;top:-65px}
+.hero h1{font-size:clamp(24px,4vw,34px);margin:0 0 8px}.hero p{margin:0;max-width:650px;color:#dcfce7;line-height:1.6}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0}.toolbar input,.toolbar select{flex:1;min-width:160px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #d4dfd7;border-radius:10px;background:#fff;color:#172b24;min-height:43px}
+textarea{min-height:78px;resize:vertical}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px;align-items:start}
+.section-title{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:16px 0 10px}.section-title h2{font-size:18px;margin:0}
+.products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.product{background:#fff;border:1px solid #e0e9e2;border-radius:16px;overflow:hidden;box-shadow:0 4px 14px #173d2510}
+.product img{width:100%;height:135px;object-fit:cover;background:#edf3ee}.product .pbody{padding:12px}
+.product h3{font-size:14px;margin:0 0 5px}.muted{color:#708078;font-size:12px}.price{font-size:17px;font-weight:900;color:#166534;margin:8px 0}.product button{width:100%;padding:9px}
+.cart,.panel{background:#fff;border:1px solid #e0e9e2;border-radius:16px;padding:15px;box-shadow:0 4px 14px #173d250b;margin-bottom:13px}
+.cart{position:sticky;top:12px}.cart h2,.panel h2{font-size:17px;margin:0 0 12px}
+.cart-line{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #edf2ee;font-size:12px}
+.cart-line button{padding:3px 7px;background:#fce8e8;color:#9b2525}
+.total{display:flex;justify-content:space-between;font-weight:900;padding:12px 0}
+.field{display:grid;gap:5px;margin:9px 0}.field label{font-size:12px;font-weight:750;color:#53645a}
+.note{background:#f0fdf4;border:1px solid #cdebd4;color:#235b36;border-radius:11px;padding:11px;font-size:12px;line-height:1.5}
+.empty{padding:25px;text-align:center;color:#75847a;background:#fff;border:1px dashed #cbd9ce;border-radius:14px}
+.hidden{display:none!important}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0}.tabs button.active{background:#14532d;color:white}
+.auth-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.order{border:1px solid #e2eae4;border-radius:12px;padding:12px;margin:9px 0}.order-head{display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:13px}
+.order-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.order-actions button{font-size:12px;padding:8px}
+.pill{display:inline-block;background:#e8f5eb;color:#176238;padding:4px 8px;border-radius:30px;font-size:11px;font-weight:800}
+footer{text-align:center;color:#738078;font-size:12px;padding:20px}
+a{color:#176238;font-weight:750}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.cart{position:static;order:-1}.products{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){header{padding:13px 14px}.brand{font-size:17px}.wrap{padding:12px 12px 35px}.hero{padding:20px;border-radius:17px}.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.product img{height:112px}.product .pbody{padding:10px}.product h3{font-size:13px}.price{font-size:15px}.auth-grid,.admin-grid{grid-template-columns:1fr}.header-actions button{font-size:11px;padding:8px}.toolbar{gap:7px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">VOLIX <span>PASAR</span></div>
+  <div class="header-actions"><button id="loginOpen">Login Pedagang</button><button id="adminOpen" class="dark">Admin</button></div>
+</header>
+<main class="wrap">
+  <section class="hero">
+    <h1>Belanja pasar, lebih mudah.</h1>
+    <p>Temukan kebutuhan harian dari pedagang pasar tradisional daerah Batang. Pilih barang, lalu pesan langsung ke WhatsApp pedagang.</p>
+  </section>
+
+  <div class="toolbar">
+    <input id="search" placeholder="Cari beras, telur, sayur, bumbu..." aria-label="Cari produk">
+    <select id="categoryFilter"><option value="">Semua kategori</option></select>
+    <select id="sellerFilter"><option value="">Semua pedagang</option></select>
+  </div>
+
+  <div class="layout">
+    <section>
+      <div class="section-title"><h2>Produk pedagang</h2><span class="muted" id="productCount">Memuat katalog…</span></div>
+      <div id="products" class="products"><div class="empty">Memuat katalog pasar…</div></div>
+    </section>
+    <aside class="cart">
+      <h2>Keranjang belanja</h2>
+      <div id="cartLines" class="muted">Belum ada barang.</div>
+      <div class="total"><span>Total barang</span><span id="cartTotal">Rp0</span></div>
+      <div class="field"><label>Nama pembeli</label><input id="customerName" placeholder="Nama kamu"></div>
+      <div class="field"><label>Nomor WhatsApp</label><input id="customerPhone" inputmode="tel" placeholder="08xxxxxxxxxx"></div>
+      <div class="field"><label>Metode menerima barang</label><select id="fulfillment"><option value="pickup">Ambil sendiri di kios</option><option value="delivery">Diantar ke rumah</option></select></div>
+      <div class="field hidden" id="addressField"><label>Alamat pengiriman</label><textarea id="deliveryAddress" placeholder="Alamat lengkap dan patokan"></textarea></div>
+      <div class="field"><label>Catatan (opsional)</label><textarea id="orderNotes" placeholder="Contoh: pilih telur ukuran besar"></textarea></div>
+      <button class="primary" id="checkout" style="width:100%">Buat pesanan WhatsApp</button>
+      <p class="muted">Pesanan dari beberapa pedagang akan dipisah menjadi pesanan masing-masing pedagang.</p>
+      <div id="checkoutResult"></div>
+    </aside>
+  </div>
+
+  <section id="authPanel" class="panel hidden">
+    <div class="section-title"><h2>Akun pedagang</h2><button id="closeAuth">Tutup</button></div>
+    <div id="authForms">
+      <div class="auth-grid">
+        <div>
+          <h3>Login pedagang</h3>
+          <div class="field"><label>Email</label><input id="loginEmail" type="email" autocomplete="username"></div>
+          <div class="field"><label>Password</label><input id="loginPassword" type="password" autocomplete="current-password"></div>
+          <button id="sellerLogin" class="primary">Masuk</button>
+        </div>
+        <div>
+          <h3>Aktifkan akun undangan</h3>
+          <div class="field"><label>Email</label><input id="signupEmail" type="email" autocomplete="email"></div>
+          <div class="field"><label>Password (minimal 8 karakter)</label><input id="signupPassword" type="password" autocomplete="new-password"></div>
+          <div class="field"><label>Kode undangan dari admin Volix</label><input id="inviteCode" placeholder="Contoh: BATANG8K2"></div>
+          <button id="sellerSignup">Buat akun & hubungkan kios</button>
+        </div>
+      </div>
+    </div>
+    <div id="sellerArea" class="hidden">
+      <div class="note" id="sellerWelcome"></div>
+      <div class="section-title"><h3>Pesanan masuk</h3><button id="sellerRefresh">Muat ulang</button></div>
+      <div id="sellerOrders"></div>
+      <button id="sellerLogout">Keluar</button>
+    </div>
+    <p class="muted" id="authMessage" role="status"></p>
+  </section>
+
+  <section id="adminPanel" class="panel hidden">
+    <div class="section-title"><h2>Admin Volix Pasar</h2><button id="closeAdmin">Tutup</button></div>
+    <div id="adminLoginArea">
+      <p class="muted">Login menggunakan akun admin Volix yang sudah diaktifkan.</p>
+      <div class="auth-grid">
+        <div class="field"><label>Email admin</label><input id="adminEmail" type="email"></div>
+        <div class="field"><label>Password</label><input id="adminPassword" type="password"></div>
+      </div>
+      <button id="adminLogin" class="primary">Login admin</button>
+    </div>
+    <div id="adminArea" class="hidden">
+      <div class="note">Admin dapat mendaftarkan pedagang, kategori, dan produk. Pedagang akan menerima kode undangan untuk mengaktifkan akunnya sendiri.</div>
+      <div class="admin-grid">
+        <div>
+          <h3>Daftarkan pedagang</h3>
+          <div class="field"><label>Nama kios</label><input id="newShop" placeholder="Contoh: Warung Bu Siti"></div>
+          <div class="field"><label>Nama pemilik</label><input id="newOwner" placeholder="Nama pedagang"></div>
+          <div class="field"><label>WhatsApp pedagang</label><input id="newWhatsapp" placeholder="628xxxxxxxxxx"></div>
+          <div class="field"><label>Lokasi kios</label><input id="newStall" placeholder="Blok A, nomor kios"></div>
+          <button id="addSeller" class="primary">Simpan pedagang</button>
+          <div id="sellerInviteResult"></div>
+        </div>
+        <div>
+          <h3>Tambah kategori</h3>
+          <div class="field"><label>Nama kategori</label><input id="newCategory" placeholder="Sayuran"></div>
+          <button id="addCategory">Simpan kategori</button>
+          <h3 style="margin-top:22px">Tambah produk</h3>
+          <div class="field"><label>Pedagang</label><select id="productSeller"></select></div>
+          <div class="field"><label>Kategori</label><select id="productCategory"></select></div>
+          <div class="field"><label>Nama barang</label><input id="newProduct" placeholder="Contoh: Telur ayam"></div>
+          <div class="field"><label>Satuan</label><input id="newUnit" value="kg"></div>
+          <div class="field"><label>Harga (Rp)</label><input id="newPrice" type="number" min="0" step="100"></div>
+          <div class="field"><label>URL foto (opsional)</label><input id="newImage" type="url" placeholder="https://..."></div>
+          <button id="addProduct" class="primary">Simpan produk</button>
+        </div>
+      </div>
+      <div class="section-title"><h3>Daftar pedagang</h3><button id="adminRefresh">Muat ulang</button></div>
+      <div id="adminSellers"></div>
+      <button id="adminLogout">Keluar admin</button>
+    </div>
+    <p class="muted" id="adminMessage" role="status"></p>
+  </section>
+</main>
+<footer>Volix Pasar · Katalog lokal Batang · Pemesanan langsung ke pedagang melalui WhatsApp</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+<script>
+(() => {
+  const SUPABASE_URL = "https://cnoqhoyrkzdiscyvhpek.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_2seFSBXGfjrmMRD9kaJO5Q_70VqoUHY";
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: "volix-pasar-auth-v1" }
+  });
+  const $ = id => document.getElementById(id);
+  const rupiah = n => new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(n||0));
+  const esc = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  let products=[], sellers=[], categories=[], cart=new Map(), currentSeller=null, isAdmin=false;
+
+  function setMessage(id,msg,error=false){$(id).textContent=msg;$(id).style.color=error?"#b42318":"#176238";}
+  function toggle(id,show){$(id).classList.toggle("hidden",!show);}
+  function cleanPhone(v){return String(v||"").replace(/\D/g,"");}
+  function waLink(phone,text){return "https://wa.me/"+cleanPhone(phone)+"?text="+encodeURIComponent(text);}
+
+  async function loadCatalog(){
+    $("products").innerHTML='<div class="empty">Memuat katalog pasar…</div>';
+    const [s,c] = await Promise.all([
+      db.from("pasar_sellers").select("id,shop_name,whatsapp,stall_location").eq("status","active").order("shop_name"),
+      db.from("pasar_categories").select("id,name,slug").eq("is_active",true).order("sort_order")
+    ]);
+    if(s.error || c.error){$("products").innerHTML='<div class="empty">Katalog belum dapat dimuat. Admin perlu mengaktifkan pasar dan mengisi produk terlebih dahulu.</div>';setMessage("authMessage",(s.error||c.error).message,true);return;}
+    sellers=s.data||[];categories=c.data||[];
+    const ids=sellers.map(x=>x.id);
+    if(ids.length){
+      const p=await db.from("pasar_products").select("id,seller_id,category_id,name,description,unit,price,image_url").eq("is_available",true).in("seller_id",ids).order("name");
+      if(p.error){$("products").innerHTML='<div class="empty">Produk belum dapat dimuat.</div>';setMessage("authMessage",p.error.message,true);return;}
+      products=p.data||[];
+    } else products=[];
+    $("sellerFilter").innerHTML='<option value="">Semua pedagang</option>'+sellers.map(x=>'<option value="'+x.id+'">'+esc(x.shop_name)+'</option>').join("");
+    $("categoryFilter").innerHTML='<option value="">Semua kategori</option>'+categories.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join("");
+    renderProducts();
+  }
+  function renderProducts(){
+    const q=$("search").value.trim().toLowerCase(), sellerId=$("sellerFilter").value, catId=$("categoryFilter").value;
+    const list=products.filter(p=>(!q || (p.name+" "+(p.description||"")).toLowerCase().includes(q)) && (!sellerId||p.seller_id===sellerId) && (!catId||p.category_id===catId));
+    $("productCount").textContent=list.length+" produk";
+    if(!list.length){$("products").innerHTML='<div class="empty" style="grid-column:1/-1">Belum ada produk yang cocok. Katalog akan bertambah setelah admin mendaftarkan pedagang dan barang.</div>';return;}
+    $("products").innerHTML=list.map(p=>{
+      const seller=sellers.find(s=>s.id===p.seller_id);
+      return '<article class="product">'+(p.image_url?'<img src="'+esc(p.image_url)+'" alt="'+esc(p.name)+'" loading="lazy" onerror="this.style.display=\'none\'">':'<div style="height:135px;background:#edf5ee;display:grid;place-items:center;color:#8ba391;font-size:34px">🧺</div>')+
+      '<div class="pbody"><h3>'+esc(p.name)+'</h3><div class="muted">'+esc(seller?.shop_name||"Pedagang pasar")+' · '+esc(p.unit)+'</div><div class="price">'+rupiah(p.price)+' / '+esc(p.unit)+'</div><button class="primary" data-add="'+p.id+'">Tambah</button></div></article>';
+    }).join("");
+    $("products").querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>addToCart(b.dataset.add)));
+  }
+  function addToCart(id){const p=products.find(x=>x.id===id);if(!p)return;const old=cart.get(id);cart.set(id,{product:p,quantity:(old?.quantity||0)+1});renderCart();}
+  function changeQty(id,delta){const item=cart.get(id);if(!item)return;item.quantity+=delta;if(item.quantity<1)cart.delete(id);else cart.set(id,item);renderCart();}
+  function renderCart(){
+    const rows=[...cart.values()];
+    if(!rows.length){$("cartLines").innerHTML='<div class="muted">Belum ada barang.</div>';$("cartTotal").textContent=rupiah(0);return;}
+    $("cartLines").innerHTML=rows.map(({product:p,quantity})=>'<div class="cart-line"><div><b>'+esc(p.name)+'</b><div class="muted">'+quantity+' × '+rupiah(p.price)+'</div></div><div style="text-align:right"><b>'+rupiah(p.price*quantity)+'</b><div><button data-minus="'+p.id+'">−</button> <button data-plus="'+p.id+'">+</button></div></div></div>').join("");
+    $("cartTotal").textContent=rupiah(rows.reduce((a,x)=>a+x.product.price*x.quantity,0));
+    $("cartLines").querySelectorAll("[data-minus]").forEach(b=>b.onclick=()=>changeQty(b.dataset.minus,-1));
+    $("cartLines").querySelectorAll("[data-plus]").forEach(b=>b.onclick=()=>changeQty(b.dataset.plus,1));
+  }
+  $("fulfillment").addEventListener("change",()=>toggle("addressField",$("fulfillment").value==="delivery"));
+  $("search").addEventListener("input",renderProducts);$("sellerFilter").addEventListener("change",renderProducts);$("categoryFilter").addEventListener("change",renderProducts);
+
+  $("checkout").addEventListener("click",async()=>{
+    const rows=[...cart.values()];
+    if(!rows.length){alert("Keranjang masih kosong.");return;}
+    if($("customerName").value.trim().length<2){alert("Isi nama pembeli.");return;}
+    if(cleanPhone($("customerPhone").value).length<9){alert("Nomor WhatsApp belum valid.");return;}
+    if($("fulfillment").value==="delivery" && $("deliveryAddress").value.trim().length<6){alert("Isi alamat pengiriman.");return;}
+    const grouped=new Map();rows.forEach(x=>{const id=x.product.seller_id;if(!grouped.has(id))grouped.set(id,[]);grouped.get(id).push(x);});
+    $("checkout").disabled=true;$("checkout").textContent="Menyimpan pesanan…";
+    const result=[];
+    for(const [sellerId,items] of grouped){
+      const {data,error}=await db.rpc("pasar_create_order",{
+        p_seller_id:sellerId,p_customer_name:$("customerName").value.trim(),
+        p_customer_whatsapp:$("customerPhone").value.trim(),p_fulfillment_method:$("fulfillment").value,
+        p_delivery_address:$("deliveryAddress").value.trim(),p_notes:$("orderNotes").value.trim(),
+        p_items:items.map(x=>({product_id:x.product.id,quantity:x.quantity})),p_delivery_fee:0
+      });
+      if(error){setMessage("authMessage","Pesanan belum berhasil disimpan: "+error.message,true);continue;}
+      const seller=sellers.find(s=>s.id===sellerId);
+      const detail=items.map(x=>"- "+x.product.name+" ("+x.quantity+" "+x.product.unit+") = "+rupiah(x.product.price*x.quantity)).join("\n");
+      const msg="Halo, saya memesan melalui Volix Pasar.\nKode: "+data.order_code+"\nNama: "+$("customerName").value.trim()+"\n\n"+detail+"\n\nTotal barang: "+rupiah(data.subtotal)+"\nMetode: "+($("fulfillment").value==="pickup"?"Ambil sendiri":"Diantar")+
+      ($("fulfillment").value==="delivery"?"\nAlamat: "+$("deliveryAddress").value.trim():"")+
+      ($("orderNotes").value.trim()?"\nCatatan: "+$("orderNotes").value.trim():"")+"\n\nMohon konfirmasi ketersediaan dan ongkir. Terima kasih.";
+      result.push({code:data.order_code,shop:seller?.shop_name||"Pedagang",url:waLink(data.seller_whatsapp||seller?.whatsapp,msg),total:data.subtotal});
+    }
+    $("checkout").disabled=false;$("checkout").textContent="Buat pesanan WhatsApp";
+    if(result.length){
+      $("checkoutResult").innerHTML='<div class="note" style="margin-top:12px">Pesanan tersimpan. Buka WhatsApp masing-masing pedagang untuk mengirim rincian pesanan.</div>'+result.map(x=>'<div class="order"><b>'+esc(x.shop)+'</b><div class="muted">'+esc(x.code)+' · '+rupiah(x.total)+'</div><a class="btn primary" style="display:inline-block;margin-top:8px;text-decoration:none" target="_blank" rel="noopener" href="'+esc(x.url)+'">Kirim ke WhatsApp</a></div>').join("");
+      cart.clear();renderCart();
+    }
+  });
+
+  function openPanel(id){toggle("authPanel",id==="authPanel");toggle("adminPanel",id==="adminPanel");}
+  $("loginOpen").onclick=()=>openPanel("authPanel");$("adminOpen").onclick=()=>openPanel("adminPanel");
+  $("closeAuth").onclick=()=>toggle("authPanel",false);$("closeAdmin").onclick=()=>toggle("adminPanel",false);
+
+  async function loadSellerArea(){
+    const {data:{user}}=await db.auth.getUser();
+    if(!user){toggle("sellerArea",false);$("authForms").classList.remove("hidden");return;}
+    const {data,error}=await db.from("pasar_sellers").select("id,shop_name,stall_location").eq("owner_user_id",user.id).maybeSingle();
+    if(error||!data){toggle("sellerArea",false);$("authForms").classList.remove("hidden");return;}
+    currentSeller=data;toggle("sellerArea",true);$("authForms").classList.add("hidden");
+    $("sellerWelcome").textContent="Masuk sebagai "+data.shop_name+(data.stall_location?" · "+data.stall_location:"");
+    await loadSellerOrders();
+  }
+  async function loadSellerOrders(){
+    if(!currentSeller)return;
+    const {data:orders,error}=await db.from("pasar_orders").select("id,order_code,customer_name,customer_whatsapp,fulfillment_method,delivery_address,notes,subtotal,delivery_fee,status,created_at,pasar_order_items(product_name,unit,quantity,line_total)").eq("seller_id",currentSeller.id).order("created_at",{ascending:false}).limit(50);
+    if(error){$("sellerOrders").textContent=error.message;return;}
+    if(!orders?.length){$("sellerOrders").innerHTML='<div class="empty">Belum ada pesanan.</div>';return;}
+    $("sellerOrders").innerHTML=orders.map(o=>'<div class="order"><div class="order-head"><span>'+esc(o.order_code)+'</span><span class="pill">'+esc(o.status)+'</span></div><div class="muted">'+esc(o.customer_name)+' · '+esc(o.customer_whatsapp)+' · '+new Date(o.created_at).toLocaleString("id-ID")+'</div><p>'+o.pasar_order_items.map(i=>esc(i.product_name)+' '+i.quantity+' '+esc(i.unit)+' — '+rupiah(i.line_total)).join('<br>')+'</p><b>'+rupiah(o.subtotal)+'</b><div class="muted">'+(o.fulfillment_method==="pickup"?"Ambil sendiri":"Diantar: "+esc(o.delivery_address||""))+'</div>'+(o.notes?'<div class="muted">Catatan: '+esc(o.notes)+'</div>':'')+'<div class="order-actions">'+(o.status==="pending"?'<button data-status="confirmed" data-id="'+o.id+'">Konfirmasi</button>':'')+(o.status==="confirmed"?'<button data-status="preparing" data-id="'+o.id+'">Siapkan barang</button>':'')+(o.status==="preparing"?'<button class="primary" data-status="completed" data-id="'+o.id+'">Selesai & hitung komisi</button>':'')+(o.status!=="completed"&&o.status!=="cancelled"?'<button data-status="cancelled" data-id="'+o.id+'">Batalkan</button>':'')+'</div></div>').join("");
+    $("sellerOrders").querySelectorAll("[data-status]").forEach(b=>b.onclick=async()=>{b.disabled=true;const {error}=await db.from("pasar_orders").update({status:b.dataset.status}).eq("id",b.dataset.id);if(error)alert(error.message);await loadSellerOrders();});
+  }
+  $("sellerRefresh").onclick=loadSellerOrders;
+  $("sellerLogin").onclick=async()=>{setMessage("authMessage","Memeriksa akun…");const {error}=await db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error){setMessage("authMessage",error.message,true);return;}setMessage("authMessage","Login berhasil.");await loadSellerArea();await checkAdmin();};
+  $("sellerSignup").onclick=async()=>{
+    const email=$("signupEmail").value.trim(),password=$("signupPassword").value,code=$("inviteCode").value.trim();
+    if(password.length<8||!code){setMessage("authMessage","Isi email, password minimal 8 karakter, dan kode undangan.",true);return;}
+    setMessage("authMessage","Membuat akun pedagang…");
+    const {data,error}=await db.auth.signUp({email,password});
+    if(error){setMessage("authMessage",error.message,true);return;}
+    if(!data.session){setMessage("authMessage","Akun dibuat. Periksa email untuk verifikasi, lalu login dan masukkan kode undangan kembali.");return;}
+    const claim=await db.rpc("pasar_claim_seller",{p_invite_code:code.toUpperCase()});
+    if(claim.error){setMessage("authMessage","Akun dibuat, tetapi pengaitan kios gagal: "+claim.error.message,true);return;}
+    setMessage("authMessage","Kios berhasil diaktifkan.");await loadSellerArea();
+  };
+  $("sellerLogout").onclick=async()=>{await db.auth.signOut();currentSeller=null;await loadSellerArea();setMessage("authMessage","Sudah keluar.");};
+
+  async function checkAdmin(){
+    const {data:{user}}=await db.auth.getUser();
+    if(!user){isAdmin=false;toggle("adminLoginArea",true);toggle("adminArea",false);return;}
+    const {data,error}=await db.rpc("pasar_is_admin");
+    isAdmin=!error&&data===true;
+    toggle("adminLoginArea",!isAdmin);toggle("adminArea",isAdmin);
+    if(isAdmin)await loadAdminData();
+  }
+  $("adminLogin").onclick=async()=>{const {error}=await db.auth.signInWithPassword({email:$("adminEmail").value.trim(),password:$("adminPassword").value});if(error){setMessage("adminMessage",error.message,true);return;}await checkAdmin();if(!isAdmin)setMessage("adminMessage","Akun ini belum diberi hak admin Volix Pasar.",true);};
+  async function loadAdminData(){
+    const [s,c]=await Promise.all([db.from("pasar_sellers").select("id,shop_name,owner_name,whatsapp,stall_location,status,invite_code,commission_rate").order("created_at",{ascending:false}),db.from("pasar_categories").select("id,name").order("name")]);
+    if(s.error||c.error){setMessage("adminMessage",(s.error||c.error).message,true);return;}
+    sellers=s.data||[];categories=c.data||[];
+    $("productSeller").innerHTML=sellers.map(x=>'<option value="'+x.id+'">'+esc(x.shop_name)+'</option>').join("");
+    $("productCategory").innerHTML='<option value="">Tanpa kategori</option>'+categories.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join("");
+    $("adminSellers").innerHTML=sellers.map(x=>'<div class="order"><b>'+esc(x.shop_name)+'</b> <span class="pill">'+esc(x.status)+'</span><div class="muted">'+esc(x.owner_name)+' · '+esc(x.whatsapp)+' · Komisi '+x.commission_rate+'%</div>'+(x.invite_code?'<p>Kode undangan: <b>'+esc(x.invite_code)+'</b></p>':'')+'</div>').join("")||'<div class="empty">Belum ada pedagang.</div>';
+  }
+  $("addSeller").onclick=async()=>{
+    const shop=$("newShop").value.trim(),owner=$("newOwner").value.trim(),phone=cleanPhone($("newWhatsapp").value);
+    if(!shop||!owner||phone.length<9){setMessage("adminMessage","Lengkapi nama kios, pemilik, dan WhatsApp.",true);return;}
+    const {data:market,error:merr}=await db.from("pasar_markets").select("id").eq("is_active",true).limit(1).single();
+    if(merr){setMessage("adminMessage",merr.message,true);return;}
+    const code="BTG"+Math.random().toString(36).slice(2,8).toUpperCase();
+    const {data,error}=await db.from("pasar_sellers").insert({market_id:market.id,shop_name:shop,owner_name:owner,whatsapp:phone,stall_location:$("newStall").value.trim(),invite_code:code,status:"pending",commission_rate:3}).select().single();
+    if(error){setMessage("adminMessage",error.message,true);return;}
+    $("sellerInviteResult").innerHTML='<div class="note">Pedagang tersimpan. Berikan kode undangan ini kepada pedagang: <b>'+esc(code)+'</b></div>';
+    $("newShop").value=$("newOwner").value=$("newWhatsapp").value=$("newStall").value="";
+    await loadAdminData();
+  };
+  $("addCategory").onclick=async()=>{
+    const name=$("newCategory").value.trim();if(!name){setMessage("adminMessage","Nama kategori wajib diisi.",true);return;}
+    const {data:market}=await db.from("pasar_markets").select("id").eq("is_active",true).limit(1).single();
+    const slug=name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+    const {error}=await db.from("pasar_categories").insert({market_id:market.id,name,slug});
+    if(error){setMessage("adminMessage",error.message,true);return;}
+    $("newCategory").value="";setMessage("adminMessage","Kategori ditambahkan.");await loadAdminData();await loadCatalog();
+  };
+  $("addProduct").onclick=async()=>{
+    const name=$("newProduct").value.trim(),price=Number($("newPrice").value),sellerId=$("productSeller").value;
+    if(!name||!sellerId||!Number.isFinite(price)||price<0){setMessage("adminMessage","Lengkapi pedagang, nama produk, dan harga.",true);return;}
+    const {error}=await db.from("pasar_products").insert({seller_id:sellerId,category_id:$("productCategory").value||null,name,unit:$("newUnit").value.trim()||"pcs",price,image_url:$("newImage").value.trim()||null,is_available:true});
+    if(error){setMessage("adminMessage",error.message,true);return;}
+    $("newProduct").value=$("newPrice").value=$("newImage").value="";setMessage("adminMessage","Produk berhasil ditambahkan.");await loadCatalog();
+  };
+  $("adminRefresh").onclick=loadAdminData;
+  $("adminLogout").onclick=async()=>{await db.auth.signOut();isAdmin=false;await checkAdmin();setMessage("adminMessage","Sudah keluar.");};
+  db.auth.onAuthStateChange(()=>{setTimeout(async()=>{await loadSellerArea();await checkAdmin();},0);});
+
+  loadCatalog();renderCart();
+})();
+</script>
+</body>
+</html>
