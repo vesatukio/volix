@@ -632,6 +632,22 @@ button.primary,.primary{background:linear-gradient(135deg,var(--vx-orange),#ff75
 @media(max-width:650px){#dashboard .period-inline .period-inline-meta{font-size:10px;color:#334155!important}#dashboard .period-inline .period-inline-profit{font-size:16px}}
 
 /* Kontras tambahan untuk judul, pilihan periode, dan ringkasan omzet */
+/* Pilihan toko/periode: teks selalu terbaca pada latar terang */
+#dashboard .wallet-balance select#storeFilter,
+#dashboard .wallet-balance select#period{
+ color:#172554!important;
+ background:#fff!important;
+ border:1px solid #b8c7da!important;
+ border-radius:8px!important;
+ font-weight:800!important;
+ opacity:1!important;
+}
+#dashboard .wallet-balance select#storeFilter option,
+#dashboard .wallet-balance select#period option{
+ color:#172554!important;
+ background:#fff!important;
+}
+
 #dashboard .wallet-balance>span{color:#fff!important;opacity:1!important;font-weight:800}
 #dashboard .wallet-balance select{background:#fff!important;color:#172554!important;border:1px solid #cbd5e1!important;font-weight:800!important}
 #dashboard .wallet-balance select option{background:#fff!important;color:#172554!important}
@@ -853,7 +869,7 @@ const $=id=>document.getElementById(id), LEGACY_KEY='volix_finance_dutakita_v1',
 let KEY=LEGACY_KEY;let historyPageLimit=100;let db={skus:[],orders:[],aliases:[]};try{db={...db,...JSON.parse(localStorage.getItem(LEGACY_KEY)||'{}')}}catch(e){};if(!Array.isArray(db.aliases))db.aliases=[];db.orders.forEach(o=>{if(!o.store)o.store="dutakita"});db.skus.forEach(s=>{if(!s.store)s.store="dutakita"});db.aliases.forEach(a=>{if(!a.store)a.store="dutakita"});
 const dateKey=d=>{const x=d instanceof Date?d:new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 const today=()=>dateKey(new Date());
-$('oDate').value=today();$('period').value='today_yesterday';
+$('oDate').value=today();$('period').value='today';
 function save(){try{localStorage.setItem(KEY,JSON.stringify(db));scheduleCloudSave();return true}catch(e){alert('Penyimpanan browser penuh/tidak tersedia. Unduh cadangan JSON.');return false}}
 
 function knownShopeeStores(extra=[]){
