@@ -983,10 +983,13 @@ function statusRank(s){return statusBucket(s)}
 function renderPeriodSummary(){
  const el=$("periodSummary");if(!el)return;
  const now=new Date(),d=today(),y=dateKey(new Date(now.getFullYear(),now.getMonth(),now.getDate()-1)),d2=dateKey(new Date(now.getFullYear(),now.getMonth(),now.getDate()-2));
- const weekStart=new Date(now.getFullYear(),now.getMonth(),now.getDate());weekStart.setDate(weekStart.getDate()-((weekStart.getDay()+6)%7));
- const prevWeekStart=new Date(weekStart);prevWeekStart.setDate(prevWeekStart.getDate()-7);const prevWeekEnd=new Date(prevWeekStart);prevWeekEnd.setDate(prevWeekEnd.getDate()+(now.getDay()+6)%7);
- const monthStart=new Date(now.getFullYear(),now.getMonth(),1),prevMonthStart=new Date(now.getFullYear(),now.getMonth()-1,1),prevMonthEnd=new Date(now.getFullYear(),now.getMonth(),0);
- const dayNo=now.getDate(),compareMonthEnd=new Date(prevMonthStart.getFullYear(),prevMonthStart.getMonth(),Math.min(dayNo,prevMonthEnd.getDate()));
+ const todayDate=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+ const weekStart=new Date(todayDate);weekStart.setDate(weekStart.getDate()-6);
+ const prevWeekStart=new Date(todayDate);prevWeekStart.setDate(prevWeekStart.getDate()-13);
+ const prevWeekEnd=new Date(todayDate);prevWeekEnd.setDate(prevWeekEnd.getDate()-7);
+ const monthStart=new Date(todayDate);monthStart.setDate(monthStart.getDate()-29);
+ const prevMonthStart=new Date(todayDate);prevMonthStart.setDate(prevMonthStart.getDate()-59);
+ const compareMonthEnd=new Date(todayDate);compareMonthEnd.setDate(compareMonthEnd.getDate()-30);
  const key=x=>dateKey(x),fmtMoney=fmt,apiOrders=db.orders.filter(o=>o.source==="shopee_api");
  function inRange(o,a,b){const x=String(o.date||"").slice(0,10);return x>=key(a)&&x<=key(b)}
  function aggregate(list){
@@ -998,15 +1001,15 @@ function renderPeriodSummary(){
  const periods=[
   {label:"Hari ini",a:new Date(now.getFullYear(),now.getMonth(),now.getDate()),b:new Date(now.getFullYear(),now.getMonth(),now.getDate()),pa:new Date(now.getFullYear(),now.getMonth(),now.getDate()-1),pb:new Date(now.getFullYear(),now.getMonth(),now.getDate()-1)},
   {label:"Kemarin",a:new Date(now.getFullYear(),now.getMonth(),now.getDate()-1),b:new Date(now.getFullYear(),now.getMonth(),now.getDate()-1),pa:new Date(now.getFullYear(),now.getMonth(),now.getDate()-2),pb:new Date(now.getFullYear(),now.getMonth(),now.getDate()-2)},
-  {label:"Minggu ini",a:weekStart,b:now,pa:prevWeekStart,pb:prevWeekEnd},
-  {label:"Bulan ini",a:monthStart,b:now,pa:prevMonthStart,pb:compareMonthEnd}
+  {label:"7 hari terakhir",a:weekStart,b:todayDate,pa:prevWeekStart,pb:prevWeekEnd},
+  {label:"30 hari terakhir",a:monthStart,b:todayDate,pa:prevMonthStart,pb:compareMonthEnd}
  ];
  const filter=$("storeFilter").value,scoped=apiOrders.filter(o=>(filter==="all"||(o.store||"dutakita")===filter));
  el.innerHTML='<div class="period-strip">'+periods.map(p=>{
   const cur=aggregate(scoped.filter(o=>inRange(o,p.a,p.b))),prev=aggregate(scoped.filter(o=>inRange(o,p.pa,p.pb)));
   const dateRange=(a,b)=>{const f=x=>String(x.getDate()).padStart(2,"0")+" "+x.toLocaleDateString("id-ID",{month:"short"});return f(a)+(key(a)===key(b)?"":" – "+f(b));};
   return '<div class="period-card period-inline"><div class="period-head"><b>'+p.label+'</b>'+change(cur.laba,prev.laba)+'</div><div class="period-inline-meta">Periode: '+dateRange(p.a,p.b)+'</div><strong class="period-inline-profit">'+fmtMoney(cur.laba)+'</strong><div class="period-inline-meta">'+cur.count+' pesanan · omzet '+fmtMoney(cur.omzet)+'</div><div class="period-inline-meta">Modal '+fmtMoney(cur.modal)+' · biaya '+fmtMoney(cur.biaya+cur.packing)+'</div><div class="period-inline-meta">Pembanding: '+dateRange(p.pa,p.pb)+'</div></div>';
- }).join("")+'</div><div class="period-compare-note">Persentase menunjukkan perubahan laba dibanding periode pembanding: hari sebelumnya, minggu sebelumnya, atau bulan sebelumnya pada jumlah hari yang sama. Sumber: pesanan Shopee API saja.</div>';
+ }).join("")+'</div><div class="period-compare-note">Persentase menunjukkan perubahan laba dibanding periode sebelumnya dengan durasi yang sama: 1 hari, 7 hari, atau 30 hari. Periode bergeser otomatis mengikuti tanggal hari ini. Sumber: pesanan Shopee API saja.</div>';
 }
 function renderSalesTrend(){
  const el=$("salesTrend"),note=$("salesTrendNote");if(!el||!note)return;
