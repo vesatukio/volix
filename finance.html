@@ -984,7 +984,7 @@ function renderPeriodSummary(){
  const el=$("periodSummary");if(!el)return;
  const now=new Date(),d=today(),y=dateKey(new Date(now.getFullYear(),now.getMonth(),now.getDate()-1)),d2=dateKey(new Date(now.getFullYear(),now.getMonth(),now.getDate()-2));
  const weekStart=new Date(now.getFullYear(),now.getMonth(),now.getDate());weekStart.setDate(weekStart.getDate()-((weekStart.getDay()+6)%7));
- const prevWeekStart=new Date(weekStart);prevWeekStart.setDate(prevWeekStart.getDate()-7);const prevWeekEnd=new Date(weekStart);prevWeekEnd.setDate(prevWeekEnd.getDate()-1);
+ const prevWeekStart=new Date(weekStart);prevWeekStart.setDate(prevWeekStart.getDate()-7);const prevWeekEnd=new Date(prevWeekStart);prevWeekEnd.setDate(prevWeekEnd.getDate()+(now.getDay()+6)%7);
  const monthStart=new Date(now.getFullYear(),now.getMonth(),1),prevMonthStart=new Date(now.getFullYear(),now.getMonth()-1,1),prevMonthEnd=new Date(now.getFullYear(),now.getMonth(),0);
  const dayNo=now.getDate(),compareMonthEnd=new Date(prevMonthStart.getFullYear(),prevMonthStart.getMonth(),Math.min(dayNo,prevMonthEnd.getDate()));
  const key=x=>dateKey(x),fmtMoney=fmt,apiOrders=db.orders.filter(o=>o.source==="shopee_api");
