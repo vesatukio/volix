@@ -26,35 +26,35 @@ const SB_URL="https://cnoqhoyrkzdiscyvhpek.supabase.co";
 const SB_KEY="sb_publishable_2seFSBXGfjrmMRD9kaJO5Q_70VqoUHY";
 const db=window.supabase.createClient(SB_URL,SB_KEY);
 let items=[];
+const WHATSAPP_NUMBER="";
 const rupiah=n=>"Rp"+Number(n||0).toLocaleString("id-ID");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function activePrice(tiers,q){const eligible=tiers.filter(t=>Number(t.min_qty)<=q).sort((a,b)=>Number(b.min_qty)-Number(a.min_qty));return eligible.length?Number(eligible[0].unit_price):0}
+function activePrice(tiers,q){const eligible=tiers.filter(t=>Number(t.min_quantity)<=q).sort((a,b)=>Number(b.min_quantity)-Number(a.min_quantity));return eligible.length?Number(eligible[0].unit_price):0}
 function normalizePhone(v){let n=String(v||"").replace(/\D/g,"");if(n.startsWith("0"))n="62"+n.slice(1);return n}
 function render(){
  const term=document.getElementById("search").value.toLowerCase().trim(),cat=document.getElementById("category").value;
  const list=items.filter(p=>(!cat||p.category===cat)&&(!term||(p.name+" "+p.sku+" "+p.description).toLowerCase().includes(term)));
  document.getElementById("count").textContent=list.length+" produk tersedia";
  const root=document.getElementById("products");
- if(!list.length){root.className="";root.innerHTML='<div class="empty">Belum ada produk yang cocok. Coba kata pencarian lain.</div>';return}
+ if(!list.length){root.className="";root.innerHTML='<div class="empty">Belum ada produk aktif. Tambahkan produk di Admin lalu aktifkan statusnya.</div>';return}
  root.className="grid";
  root.innerHTML=list.map(p=>{
   const tiers=p.tiers||[],first=activePrice(tiers,1);
-  const tierHtml=tiers.slice().sort((a,b)=>a.min_qty-b.min_qty).map(t=>'<div><span>'+Number(t.min_qty).toLocaleString("id-ID")+'+ pcs</span><b>'+rupiah(t.unit_price)+'/pcs</b></div>').join("");
+  const tierHtml=tiers.slice().sort((a,b)=>a.min_quantity-b.min_quantity).map(t=>'<div><span>'+Number(t.min_quantity).toLocaleString("id-ID")+'+ pcs</span><b>'+rupiah(t.unit_price)+'/pcs</b></div>').join("");
   const image=p.image_url?'<img src="'+esc(p.image_url)+'" alt="'+esc(p.name)+'" loading="lazy">':'<span>▧</span>';
-  return '<article class="card"><div class="photo">'+image+'</div><div class="body"><span class="cat">'+esc(p.category)+'</span><h2 class="name">'+esc(p.name)+'</h2><div class="sku">SKU: '+esc(p.sku)+'</div><div class="shop">'+esc(p.store_name||"Volix")+'</div><div class="price">'+rupiah(first)+' <small class="muted">/pcs</small></div><div class="tiers">'+tierHtml+'</div><div class="qtyrow"><label class="muted" for="q-'+p.id+'">Jumlah</label><input id="q-'+p.id+'" type="number" min="1" value="1" oninput="recalc(\''+p.id+'\')"></div><div class="total" id="total-'+p.id+'">Total: '+rupiah(first)+' · '+rupiah(first)+'/pcs</div><div class="actions"><button class="btn primary" onclick="order(\''+p.id+'\')">Pesan WA</button><button class="btn light" onclick="share(\''+p.id+'\')">Bagikan</button></div></div></article>';
+  return '<article class="card"><div class="photo">'+image+'</div><div class="body"><span class="cat">Perlengkapan listrik</span><h2 class="name">'+esc(p.name)+'</h2><div class="sku">SKU: '+esc(p.sku)+'</div><div class="shop">VOLIX</div><div class="price">'+rupiah(first)+' <small class="muted">/pcs</small></div><div class="tiers">'+tierHtml+'</div><div class="qtyrow"><label class="muted" for="q-'+p.id+'">Jumlah</label><input id="q-'+p.id+'" type="number" min="1" value="1" oninput="recalc(\''+p.id+'\')"></div><div class="total" id="total-'+p.id+'">Total: '+rupiah(first)+'</div><div class="actions"><button class="btn primary" onclick="order(\''+p.id+'\')">Pesan WA</button><button class="btn light" onclick="share(\''+p.id+'\')">Bagikan</button></div></div></article>';
  }).join("");
 }
 function recalc(id){const p=items.find(x=>x.id===id);if(!p)return;const q=Math.max(1,Number(document.getElementById("q-"+id).value)||1),price=activePrice(p.tiers||[],q);document.getElementById("total-"+id).textContent="Total: "+rupiah(price*q)+" · "+rupiah(price)+"/pcs"}
-function order(id){const p=items.find(x=>x.id===id);if(!p)return;const q=Math.max(1,Number(document.getElementById("q-"+id).value)||1),price=activePrice(p.tiers||[],q),phone=normalizePhone(p.whatsapp_number);const msg="Halo, saya ingin pesan "+p.name+" ("+p.sku+") sebanyak "+q+" "+p.unit+". Harga "+rupiah(price)+"/"+p.unit+", total "+rupiah(price*q)+". Apakah masih tersedia?";window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(msg),"_blank")}
-async function share(id){const p=items.find(x=>x.id===id);if(!p)return;const url=location.origin+"/?produk="+encodeURIComponent(p.id);const data={title:p.name,text:p.name+" — harga mulai "+rupiah(activePrice(p.tiers||[],1)),url};try{if(navigator.share)await navigator.share(data);else{await navigator.clipboard.writeText(url);alert("Link produk disalin.")}}catch(e){}}
+function order(id){const p=items.find(x=>x.id===id);if(!p)return;const phone=normalizePhone(WHATSAPP_NUMBER);if(!phone){alert("Nomor WhatsApp toko belum diatur. Isi nomor WhatsApp toko terlebih dahulu.");return}const q=Math.max(1,Number(document.getElementById("q-"+id).value)||1),price=activePrice(p.tiers||[],q),msg="Halo, saya ingin pesan "+p.name+" ("+p.sku+") sebanyak "+q+" pcs. Harga "+rupiah(price)+"/pcs, total "+rupiah(price*q)+". Apakah masih tersedia?";window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(msg),"_blank")}
+async function share(id){const p=items.find(x=>x.id===id);if(!p)return;const url=location.origin+"/?produk="+encodeURIComponent(p.id),data={title:p.name,text:p.name+" — harga mulai "+rupiah(activePrice(p.tiers||[],1)),url};try{if(navigator.share)await navigator.share(data);else{await navigator.clipboard.writeText(url);alert("Link produk disalin.")}}catch(e){}}
 async function load(){
- const {data,error}=await db.from("volix_catalog_products").select("id,sku,name,category,description,image_url,unit,store_name,whatsapp_number").eq("is_published",true).eq("is_active",true).order("name");
- if(error){document.getElementById("count").textContent="Katalog belum dapat dimuat. Muat ulang beberapa saat lagi.";return}
- const ids=(data||[]).map(p=>p.id);
- let prices=[];
- if(ids.length){const r=await db.from("volix_catalog_prices").select("product_id,min_qty,unit_price").in("product_id",ids);if(!r.error)prices=r.data||[]}
- items=(data||[]).map(p=>({...p,tiers:prices.filter(t=>t.product_id===p.id).sort((a,b)=>a.min_qty-b.min_qty)})).filter(p=>p.tiers.length);
- const cats=[...new Set(items.map(p=>p.category).filter(Boolean))].sort();
+ const {data,error}=await db.from("products").select("id,sku,name,description,image_urls,retail_price,discount_percent,is_active").eq("is_active",true).order("name");
+ if(error){document.getElementById("count").textContent="Katalog gagal dimuat: "+error.message;return}
+ const ids=(data||[]).map(p=>p.id);let prices=[];
+ if(ids.length){const r=await db.from("product_price_tiers").select("product_id,min_quantity,unit_price").in("product_id",ids);if(r.error){document.getElementById("count").textContent="Harga bertingkat gagal dimuat: "+r.error.message;return}prices=r.data||[]}
+ items=(data||[]).map(p=>({...p,image_url:p.image_urls?.[0]||"",category:"Perlengkapan listrik",tiers:prices.filter(t=>t.product_id===p.id).sort((a,b)=>a.min_quantity-b.min_quantity)})).filter(p=>p.tiers.length);
+ const cats=[...new Set(items.map(p=>p.category))];
  document.getElementById("category").innerHTML='<option value="">Semua kategori</option>'+cats.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join("");
  const param=new URLSearchParams(location.search).get("produk");if(param){const p=items.find(x=>x.id===param);if(p)document.getElementById("search").value=p.name}
  render();
