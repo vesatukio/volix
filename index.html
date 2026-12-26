@@ -1,15 +1,64 @@
 <!doctype html>
 <html lang="id">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#102b54">
-  <title>VOLIX Finance</title>
-  <meta http-equiv="refresh" content="0; url=./finance.html">
-  <link rel="canonical" href="https://vesatukio.github.io/volix/finance.html">
-  <script>window.location.replace("./finance.html");</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#172033"><meta name="description" content="Volix — katalog harga eceran dan grosir bertingkat.">
+<title>VOLIX — Katalog Harga</title>
+<style>
+:root{--ink:#172033;--muted:#667085;--bg:#f5f6f8;--card:#fff;--line:#e5e8ee;--gold:#f5a623;--navy:#172033;--green:#16834a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}a{color:inherit}button,input,select{font:inherit}
+.top{background:var(--navy);color:#fff;padding:16px max(18px,calc((100% - 1160px)/2));display:flex;align-items:center;justify-content:space-between;gap:14px}.logo{font-weight:950;letter-spacing:2px;font-size:25px}.logo span{color:var(--gold)}.top a{text-decoration:none;color:#fff;font-size:13px;font-weight:750}
+.wrap{max-width:1160px;margin:auto;padding:22px 18px 48px}.hero{background:linear-gradient(115deg,#172033,#334867);color:#fff;border-radius:24px;padding:34px;display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:20px}.hero h1{font-size:clamp(27px,5vw,43px);line-height:1.06;margin:0 0 9px}.hero p{color:#dbe3ef;margin:0}.heroTag{background:#ffffff16;border:1px solid #ffffff28;border-radius:15px;padding:14px 17px;white-space:nowrap;font-size:13px}
+.tools{display:grid;grid-template-columns:1fr 210px;gap:10px;margin:18px 0}.tools input,.tools select{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:13px;background:#fff;color:var(--ink);outline:none}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:15px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 5px 18px #17203308}.photo{height:180px;background:#edf0f4;display:grid;place-items:center;color:#a0a8b5;font-size:48px}.photo img{width:100%;height:100%;object-fit:cover}.body{padding:15px}.cat{font-size:11px;color:#8a5a00;background:#fff3d7;border-radius:20px;padding:5px 9px;font-weight:800}.name{font-size:17px;margin:11px 0 3px}.sku,.shop,.muted{font-size:12px;color:var(--muted)}.price{font-size:22px;font-weight:900;color:#b96e00;margin:12px 0 7px}.tiers{background:#f7f8fa;border-radius:11px;padding:9px 11px;font-size:12px;line-height:1.8}.tiers div{display:flex;justify-content:space-between;gap:10px}.qtyrow{display:flex;align-items:center;gap:10px;margin:12px 0}.qtyrow input{width:82px;padding:9px;border:1px solid var(--line);border-radius:9px}.total{font-size:13px;font-weight:800;margin:8px 0 12px}.actions{display:flex;gap:8px}.btn{border:0;border-radius:10px;padding:10px 12px;font-weight:800;cursor:pointer;text-decoration:none;text-align:center;flex:1;font-size:13px}.primary{background:var(--green);color:#fff}.light{background:#edf0f4;color:#273449}.empty{background:#fff;border:1px dashed #ccd2dc;padding:35px;text-align:center;border-radius:16px;color:var(--muted)}.count{font-size:13px;color:var(--muted);margin:12px 0}.foot{text-align:center;color:#8b94a3;font-size:12px;padding:20px}
+@media(max-width:620px){.hero{padding:24px;display:block}.heroTag{display:inline-block;margin-top:18px}.tools{grid-template-columns:1fr}.wrap{padding:15px 12px 38px}.photo{height:165px}}
+</style>
 </head>
 <body>
-  <p>Membuka VOLIX Finance… <a href="./finance.html">Klik di sini jika tidak berpindah otomatis.</a></p>
-</body>
-</html>
+<header class="top"><div class="logo">VOL<span>IX</span></div><a href="/admin">Masuk Admin ↗</a></header>
+<main class="wrap">
+<section class="hero"><div><h1>Belanja lebih banyak,<br>harga lebih hemat.</h1><p>Katalog produk pilihan dengan harga eceran dan grosir bertingkat.</p></div><div class="heroTag">✓ Harga jelas &nbsp; ✓ Pesan via WhatsApp</div></section>
+<div class="tools"><input id="search" placeholder="Cari nama barang atau SKU..." aria-label="Cari produk"><select id="category"><option value="">Semua kategori</option></select></div>
+<div id="count" class="count">Memuat katalog…</div><section id="products" class="grid"></section>
+</main><footer class="foot">VOLIX · Katalog harga grosir & eceran</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
+<script>
+const SB_URL="https://cnoqhoyrkzdiscyvhpek.supabase.co";
+const SB_KEY="sb_publishable_2seFSBXGfjrmMRD9kaJO5Q_70VqoUHY";
+const db=window.supabase.createClient(SB_URL,SB_KEY);
+let items=[];
+const rupiah=n=>"Rp"+Number(n||0).toLocaleString("id-ID");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function activePrice(tiers,q){const eligible=tiers.filter(t=>Number(t.min_qty)<=q).sort((a,b)=>Number(b.min_qty)-Number(a.min_qty));return eligible.length?Number(eligible[0].unit_price):0}
+function normalizePhone(v){let n=String(v||"").replace(/\D/g,"");if(n.startsWith("0"))n="62"+n.slice(1);return n}
+function render(){
+ const term=document.getElementById("search").value.toLowerCase().trim(),cat=document.getElementById("category").value;
+ const list=items.filter(p=>(!cat||p.category===cat)&&(!term||(p.name+" "+p.sku+" "+p.description).toLowerCase().includes(term)));
+ document.getElementById("count").textContent=list.length+" produk tersedia";
+ const root=document.getElementById("products");
+ if(!list.length){root.className="";root.innerHTML='<div class="empty">Belum ada produk yang cocok. Coba kata pencarian lain.</div>';return}
+ root.className="grid";
+ root.innerHTML=list.map(p=>{
+  const tiers=p.tiers||[],first=activePrice(tiers,1);
+  const tierHtml=tiers.slice().sort((a,b)=>a.min_qty-b.min_qty).map(t=>'<div><span>'+Number(t.min_qty).toLocaleString("id-ID")+'+ pcs</span><b>'+rupiah(t.unit_price)+'/pcs</b></div>').join("");
+  const image=p.image_url?'<img src="'+esc(p.image_url)+'" alt="'+esc(p.name)+'" loading="lazy">':'<span>▧</span>';
+  return '<article class="card"><div class="photo">'+image+'</div><div class="body"><span class="cat">'+esc(p.category)+'</span><h2 class="name">'+esc(p.name)+'</h2><div class="sku">SKU: '+esc(p.sku)+'</div><div class="shop">'+esc(p.store_name||"Volix")+'</div><div class="price">'+rupiah(first)+' <small class="muted">/pcs</small></div><div class="tiers">'+tierHtml+'</div><div class="qtyrow"><label class="muted" for="q-'+p.id+'">Jumlah</label><input id="q-'+p.id+'" type="number" min="1" value="1" oninput="recalc(\''+p.id+'\')"></div><div class="total" id="total-'+p.id+'">Total: '+rupiah(first)+' · '+rupiah(first)+'/pcs</div><div class="actions"><button class="btn primary" onclick="order(\''+p.id+'\')">Pesan WA</button><button class="btn light" onclick="share(\''+p.id+'\')">Bagikan</button></div></div></article>';
+ }).join("");
+}
+function recalc(id){const p=items.find(x=>x.id===id);if(!p)return;const q=Math.max(1,Number(document.getElementById("q-"+id).value)||1),price=activePrice(p.tiers||[],q);document.getElementById("total-"+id).textContent="Total: "+rupiah(price*q)+" · "+rupiah(price)+"/pcs"}
+function order(id){const p=items.find(x=>x.id===id);if(!p)return;const q=Math.max(1,Number(document.getElementById("q-"+id).value)||1),price=activePrice(p.tiers||[],q),phone=normalizePhone(p.whatsapp_number);const msg="Halo, saya ingin pesan "+p.name+" ("+p.sku+") sebanyak "+q+" "+p.unit+". Harga "+rupiah(price)+"/"+p.unit+", total "+rupiah(price*q)+". Apakah masih tersedia?";window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(msg),"_blank")}
+async function share(id){const p=items.find(x=>x.id===id);if(!p)return;const url=location.origin+"/?produk="+encodeURIComponent(p.id);const data={title:p.name,text:p.name+" — harga mulai "+rupiah(activePrice(p.tiers||[],1)),url};try{if(navigator.share)await navigator.share(data);else{await navigator.clipboard.writeText(url);alert("Link produk disalin.")}}catch(e){}}
+async function load(){
+ const {data,error}=await db.from("volix_catalog_products").select("id,sku,name,category,description,image_url,unit,store_name,whatsapp_number").eq("is_published",true).eq("is_active",true).order("name");
+ if(error){document.getElementById("count").textContent="Katalog belum dapat dimuat. Muat ulang beberapa saat lagi.";return}
+ const ids=(data||[]).map(p=>p.id);
+ let prices=[];
+ if(ids.length){const r=await db.from("volix_catalog_prices").select("product_id,min_qty,unit_price").in("product_id",ids);if(!r.error)prices=r.data||[]}
+ items=(data||[]).map(p=>({...p,tiers:prices.filter(t=>t.product_id===p.id).sort((a,b)=>a.min_qty-b.min_qty)})).filter(p=>p.tiers.length);
+ const cats=[...new Set(items.map(p=>p.category).filter(Boolean))].sort();
+ document.getElementById("category").innerHTML='<option value="">Semua kategori</option>'+cats.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join("");
+ const param=new URLSearchParams(location.search).get("produk");if(param){const p=items.find(x=>x.id===param);if(p)document.getElementById("search").value=p.name}
+ render();
+}
+document.getElementById("search").addEventListener("input",render);document.getElementById("category").addEventListener("change",render);load();
+</script>
+</body></html>
