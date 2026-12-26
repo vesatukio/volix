@@ -1,4 +1,4 @@
-const CACHE='volix-static-v18';
+const CACHE='volix-static-v19';
 const ASSETS=['./','./index.html','./finance.html','./finance.webmanifest','./style.css','./cost-modal.js','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting()));
