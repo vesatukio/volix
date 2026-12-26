@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#172033"><title>VOLIX Admin — Pribadi</title>
+<style>
+:root{--ink:#172033;--muted:#667085;--bg:#f4f6f9;--card:#fff;--line:#e2e7ee;--gold:#f5a623;--green:#16834a;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.top{background:#172033;color:#fff;padding:16px max(18px,calc((100% - 1120px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px}.logo{font-size:24px;font-weight:950;letter-spacing:2px}.logo span{color:var(--gold)}.top a{color:#fff;text-decoration:none;font-size:13px}.wrap{max-width:1120px;margin:auto;padding:22px 16px 50px}.login{max-width:440px;margin:35px auto;background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 10px 35px #1720330c}.login h1{margin:0 0 6px}.muted{color:var(--muted);font-size:13px;line-height:1.5}.field{margin:11px 0}.field label{display:block;font-size:12px;font-weight:800;color:#526076;margin-bottom:6px}.field input,.field select,.field textarea{width:100%;padding:11px 12px;border:1px solid #cbd3df;border-radius:10px;background:#fff;color:#172033}.field textarea{min-height:78px;resize:vertical}.btn{border:0;border-radius:10px;padding:11px 14px;font-weight:800;background:var(--gold);color:#172033}.btn.dark{background:#27364d;color:#fff}.btn.green{background:var(--green);color:#fff}.btn.red{background:#fee4e2;color:var(--red)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.notice{background:#fff5d9;border:1px solid #f1d48b;border-radius:12px;padding:12px;font-size:12px;line-height:1.5;margin-bottom:15px}.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}.head h1{margin:0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}.stat,.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}.stat small{display:block;color:var(--muted)}.stat b{font-size:24px}.panel{margin:14px 0}.panel h2{margin:0 0 12px;font-size:18px}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.wide{grid-column:span 2}.tiergrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.tiergrid .field{margin:4px 0}.check{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;margin:10px 0}.check input{width:auto}.preview{width:100%;max-height:180px;object-fit:contain;background:#f0f2f5;border-radius:10px;margin-top:8px}.item{border-top:1px solid var(--line);padding:13px 0;display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center}.thumb{width:64px;height:64px;border-radius:10px;background:#edf0f4;object-fit:cover;display:grid;place-items:center}.item h3{margin:0 0 3px;font-size:15px}.badge{font-size:11px;padding:4px 8px;border-radius:20px;background:#e8f6ed;color:#176b3a;font-weight:800}.badge.off{background:#fff0d5;color:#815400}.hidden{display:none!important}.msg{font-size:13px;margin-top:10px;min-height:18px}.danger{color:var(--red)}.small{font-size:11px;color:var(--muted)}@media(max-width:650px){.wrap{padding:15px 11px 35px}.stats{grid-template-columns:1fr 1fr}.formgrid{grid-template-columns:1fr}.wide{grid-column:auto}.tiergrid{grid-template-columns:repeat(2,1fr)}.item{grid-template-columns:54px 1fr}.item .itemActions{grid-column:2}.thumb{width:54px;height:54px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="logo">VOL<span>IX</span> <small style="font-size:11px;letter-spacing:0">ADMIN</small></div><a href="/">← Katalog publik</a></header>
+<main class="wrap">
+<section id="authView" class="login">
+<h1>Masuk Volix</h1><p class="muted">Halaman pribadi untuk mengelola barang, modal supplier, dan harga jual Anda.</p>
+<div class="field"><label>Email</label><input id="email" type="email" autocomplete="username" placeholder="nama@email.com"></div>
+<div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Minimal 8 karakter"></div>
+<div class="actions"><button class="btn" onclick="signIn()">Masuk</button><button class="btn dark" onclick="signUp()">Buat akun</button></div><div id="authMsg" class="msg"></div>
+<p class="small">Teman membuat akun sendiri menggunakan email masing-masing. Data dan modal supplier setiap akun terpisah.</p>
+</section>
+<section id="appView" class="hidden">
+<div class="head"><div><h1>Database Barang</h1><div class="muted" id="who"></div></div><button class="btn dark" onclick="signOut()">Keluar</button></div>
+<div class="notice"><b>Privasi akun:</b> hanya akun Anda yang dapat melihat modal supplier dan mengubah barang milik Anda. Produk yang dipublikasikan tampil di katalog umum. Jangan gunakan password yang sama dengan akun lain.</div>
+<div class="stats"><div class="stat"><small>Produk tersimpan</small><b id="statProducts">0</b></div><div class="stat"><small>Ditampilkan publik</small><b id="statPublished">0</b></div><div class="stat"><small>Barang perlu ditinjau</small><b id="statOld">0</b></div></div>
+<section class="panel" id="editor">
+<h2 id="formTitle">Tambah barang</h2>
+<form id="productForm">
+<div class="formgrid">
+<div class="field"><label>Nama barang *</label><input id="name" required placeholder="Contoh: Lampu LED 12 Watt"></div>
+<div class="field"><label>SKU / kode barang *</label><input id="sku" required placeholder="Contoh: LED12-DK"></div>
+<div class="field"><label>Kategori</label><select id="category"><option>Lampu</option><option>Stop kontak</option><option>Kabel</option><option>Fitting</option><option>Sparepart</option><option>ATK</option><option>Lainnya</option></select></div>
+<div class="field"><label>Satuan</label><input id="unit" value="pcs" placeholder="pcs, meter, set"></div>
+<div class="field"><label>Nama toko yang tampil</label><input id="storeName" placeholder="Nama toko Anda"></div>
+<div class="field"><label>WhatsApp pemesanan</label><input id="whatsapp" placeholder="08xxxxxxxxxx"></div>
+<div class="field wide"><label>Deskripsi produk</label><textarea id="description" placeholder="Spesifikasi, ukuran, warna, keterangan..."></textarea></div>
+<div class="field"><label>Foto barang dari HP / PC</label><input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp"><span class="small">JPG, PNG, WEBP · maksimal 5 MB</span><img id="imagePreview" class="preview hidden" alt="Pratinjau foto"></div>
+<div class="field"><label>Atau URL foto</label><input id="imageUrl" type="url" placeholder="https://..."></div>
+<div class="field"><label>Modal supplier (Rp/satuan) *</label><input id="cost" type="number" min="0" step="1" required placeholder="7500"></div>
+<div class="field"><label>Nama supplier</label><input id="supplier" placeholder="Nama toko / supplier"></div>
+<div class="field"><label>Tanggal terakhir beli</label><input id="lastPurchase" type="date"></div>
+<div class="field"><label>Catatan pribadi</label><input id="notes" placeholder="Nomor kontak supplier, lokasi, dll."></div>
+</div>
+<h3 style="font-size:14px;margin:12px 0 3px">Harga jual bertingkat (Rp/satuan)</h3><p class="muted">Atur harga berdasarkan jumlah pembelian. Baris 1+ adalah harga eceran.</p>
+<div class="tiergrid">
+<div class="field"><label>1+ pcs</label><input id="price1" type="number" min="0" required placeholder="12000"></div>
+<div class="field"><label>5+ pcs</label><input id="price5" type="number" min="0" placeholder="11500"></div>
+<div class="field"><label>10+ pcs</label><input id="price10" type="number" min="0" placeholder="11000"></div>
+<div class="field"><label>25+ pcs</label><input id="price25" type="number" min="0" placeholder="10500"></div>
+</div>
+<label class="check"><input id="published" type="checkbox"> Tampilkan produk ini di katalog publik</label>
+<div class="actions"><button class="btn green" type="submit">Simpan barang</button><button class="btn dark" type="button" onclick="resetForm()">Barang baru</button></div>
+<div id="saveMsg" class="msg"></div>
+</form>
+</section>
+<section class="panel"><h2>Barang saya</h2><div class="field"><input id="filter" placeholder="Cari nama atau SKU..." oninput="renderList()"></div><div id="list"></div></section>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
+<script>
+const SB_URL="https://cnoqhoyrkzdiscyvhpek.supabase.co";
+const SB_KEY="sb_publishable_2seFSBXGfjrmMRD9kaJO5Q_70VqoUHY";
+const db=window.supabase.createClient(SB_URL,SB_KEY);
+let user=null,products=[],costs={},tiers={},editing=null,imagePath=null;
+const $=id=>document.getElementById(id),rp=n=>"Rp"+Number(n||0).toLocaleString("id-ID");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function message(id,text,bad=false){$(id).textContent=text;$(id).className="msg"+(bad?" danger":"")}
+async function signIn(){message("authMsg","Memeriksa akun…");const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)message("authMsg",error.message,true)}
+async function signUp(){message("authMsg","Membuat akun…");const {data,error}=await db.auth.signUp({email:$("email").value.trim(),password:$("password").value});if(error){message("authMsg",error.message,true);return}message("authMsg",data.session?"Akun dibuat. Anda sudah masuk.":"Akun dibuat. Periksa email untuk konfirmasi sebelum masuk.");}
+async function signOut(){await db.auth.signOut();user=null;showAuth()}
+function showAuth(){$("authView").classList.remove("hidden");$("appView").classList.add("hidden")}
+async function showApp(){if(!user)return; $("authView").classList.add("hidden");$("appView").classList.remove("hidden");$("who").textContent=user.email;await loadProducts()}
+db.auth.getSession().then(({data})=>{user=data.session?.user||null;if(user)showApp()});
+db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;if(user)showApp();else showAuth()});
+async function loadProducts(){
+ const {data,error}=await db.from("volix_catalog_products").select("*").eq("owner_id",user.id).order("created_at",{ascending:false});
+ if(error){message("saveMsg",error.message,true);return}
+ products=data||[];const ids=products.map(p=>p.id);costs={};tiers={};
+ if(ids.length){const [c,t]=await Promise.all([db.from("volix_catalog_costs").select("*").in("product_id",ids),db.from("volix_catalog_prices").select("*").in("product_id",ids)]);(c.data||[]).forEach(x=>costs[x.product_id]=x);(t.data||[]).forEach(x=>(tiers[x.product_id]??=[]).push(x))}
+ $("statProducts").textContent=products.length;$("statPublished").textContent=products.filter(p=>p.is_published).length;$("statOld").textContent=products.filter(p=>{const d=costs[p.id]?.last_purchase_at;return d&&((Date.now()-new Date(d).getTime())/86400000)>90}).length;
+ renderList();
+}
+function renderList(){const q=$("filter").value.toLowerCase(),list=products.filter(p=>(p.name+" "+p.sku).toLowerCase().includes(q));$("list").innerHTML=list.map(p=>{const c=costs[p.id]||{};return '<div class="item"><div class="thumb">'+(p.image_url?'<img src="'+esc(p.image_url)+'" style="width:100%;height:100%;object-fit:cover;border-radius:10px">':'▧')+'</div><div><h3>'+esc(p.name)+' <span class="badge '+(p.is_published?'':'off')+'">'+(p.is_published?'Publik':'Pribadi')+'</span></h3><div class="muted">SKU '+esc(p.sku)+' · Modal '+rp(c.supplier_price)+' · '+esc(c.supplier_name||'Supplier belum diisi')+'</div></div><div class="itemActions actions"><button class="btn dark" onclick="editProduct(\''+p.id+'\')">Edit</button><button class="btn red" onclick="deleteProduct(\''+p.id+'\')">Hapus</button></div></div>'}).join("")||'<p class="muted">Belum ada barang. Tambahkan produk pertama Anda.</p>'}
+$("imageFile").addEventListener("change",()=>{const f=$("imageFile").files[0];if(!f){$("imagePreview").classList.add("hidden");return}if(f.size>5242880){message("saveMsg","Foto maksimal 5 MB.",true);$("imageFile").value="";return}const url=URL.createObjectURL(f);$("imagePreview").src=url;$("imagePreview").classList.remove("hidden")});
+function resetForm(){editing=null;imagePath=null;$("productForm").reset();$("unit").value="pcs";$("imagePreview").classList.add("hidden");$("formTitle").textContent="Tambah barang";message("saveMsg","")}
+function editProduct(id){const p=products.find(x=>x.id===id),c=costs[id]||{},t=tiers[id]||[];if(!p)return;editing=id;imagePath=p.image_url||null;
+ $("name").value=p.name;$("sku").value=p.sku;$("category").value=p.category;$("unit").value=p.unit;$("storeName").value=p.store_name;$("whatsapp").value=p.whatsapp_number;$("description").value=p.description;$("imageUrl").value=p.image_url;$("cost").value=c.supplier_price??"";$("supplier").value=c.supplier_name||"";$("lastPurchase").value=c.last_purchase_at||"";$("notes").value=c.internal_notes||"";
+ $("price1").value=t.find(x=>x.min_qty===1)?.unit_price??"";$("price5").value=t.find(x=>x.min_qty===5)?.unit_price??"";$("price10").value=t.find(x=>x.min_qty===10)?.unit_price??"";$("price25").value=t.find(x=>x.min_qty===25)?.unit_price??"";$("published").checked=p.is_published;
+ if(p.image_url){$("imagePreview").src=p.image_url;$("imagePreview").classList.remove("hidden")}else $("imagePreview").classList.add("hidden");
+ $("formTitle").textContent="Edit barang";$("editor").scrollIntoView({behavior:"smooth"});
+}
+async function saveProduct(e){e.preventDefault();if(!user)return;
+ message("saveMsg","Menyimpan barang…");
+ let photo=$("imageUrl").value.trim()||imagePath||"";
+ const file=$("imageFile").files[0];
+ if(file){const ext=file.name.split(".").pop().toLowerCase(),path=user.id+"/"+crypto.randomUUID()+"."+ext;const up=await db.storage.from("volix-products").upload(path,file,{upsert:false,contentType:file.type});if(up.error){message("saveMsg","Gagal upload foto: "+up.error.message,true);return}photo=db.storage.from("volix-products").getPublicUrl(path).data.publicUrl}
+ const payload={owner_id:user.id,sku:$("sku").value.trim(),name:$("name").value.trim(),category:$("category").value,description:$("description").value.trim(),image_url:photo,unit:$("unit").value.trim()||"pcs",store_name:$("storeName").value.trim(),whatsapp_number:$("whatsapp").value.trim(),is_published:$("published").checked,is_active:true,updated_at:new Date().toISOString()};
+ let saved;
+ if(editing){const r=await db.from("volix_catalog_products").update(payload).eq("id",editing).select().single();if(r.error){message("saveMsg",r.error.message,true);return}saved=r.data}
+ else{const r=await db.from("volix_catalog_products").insert(payload).select().single();if(r.error){message("saveMsg",r.error.message,true);return}saved=r.data}
+ const cost={product_id:saved.id,owner_id:user.id,supplier_name:$("supplier").value.trim(),supplier_price:Number($("cost").value),last_purchase_at:$("lastPurchase").value||null,internal_notes:$("notes").value.trim(),updated_at:new Date().toISOString()};
+ const cr=await db.from("volix_catalog_costs").upsert(cost,{onConflict:"product_id"});if(cr.error){message("saveMsg","Barang tersimpan, tetapi modal gagal disimpan: "+cr.error.message,true);return}
+ const rows=[["price1",1],["price5",5],["price10",10],["price25",25]].filter(([id])=>$(id).value!==""&&Number($(id).value)>=0).map(([id,min_qty])=>({product_id:saved.id,owner_id:user.id,min_qty,unit_price:Number($(id).value)}));
+ const del=await db.from("volix_catalog_prices").delete().eq("product_id",saved.id);if(del.error){message("Harga lama gagal diperbarui: "+del.error.message,true);return}
+ if(rows.length){const ins=await db.from("volix_catalog_prices").insert(rows);if(ins.error){message("Produk tersimpan, harga bertingkat gagal: "+ins.error.message,true);return}}
+ resetForm();message("saveMsg","Barang berhasil disimpan.");await loadProducts();
+}
+async function deleteProduct(id){const p=products.find(x=>x.id===id);if(!p||!confirm("Hapus "+p.name+"?"))return;const {error}=await db.from("volix_catalog_products").delete().eq("id",id);if(error){alert(error.message);return}if(editing===id)resetForm();await loadProducts()}
+$("productForm").addEventListener("submit",saveProduct);
+</script>
+</body></html>
