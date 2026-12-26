@@ -70,7 +70,7 @@ async function signOut(){await db.auth.signOut();user=null;showAuth()}
 function showAuth(){$("authView").classList.remove("hidden");$("appView").classList.add("hidden")}
 async function showApp(){if(!user)return; $("authView").classList.add("hidden");$("appView").classList.remove("hidden");$("who").textContent=user.email;await loadProducts()}
 db.auth.getSession().then(({data})=>{user=data.session?.user||null;if(user)showApp()});
-db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;if(user)showApp();else showAuth()});
+db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;setTimeout(()=>{if(user)showApp();else showAuth()},0)});
 async function loadProducts(){
  const {data,error}=await db.from("volix_catalog_products").select("*").eq("owner_id",user.id).order("created_at",{ascending:false});
  if(error){message("saveMsg",error.message,true);return}
