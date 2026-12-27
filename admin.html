@@ -164,3 +164,15 @@ $('#export').onclick=()=>{let a=document.createElement('a');a.href=URL.createObj
 #products .product-inline .row-product-actions{flex:0 0 auto}
 @media(max-width:650px){#products .admin-product-table .product-main-cell,#products .admin-product-table thead th:first-child{width:300px!important;min-width:300px!important;max-width:300px!important}}
 </style>
+
+<style>
+/* Samakan lebar seluruh kolom angka agar tabel rapi dan mudah dibandingkan. */
+#products .admin-product-table{table-layout:fixed!important;width:max-content!important;min-width:0!important}
+#products .admin-product-table th:nth-child(n+2),#products .admin-product-table td:nth-child(n+2){width:132px!important;min-width:132px!important;max-width:132px!important}
+#products .admin-product-table th:first-child{width:340px!important;min-width:340px!important;max-width:340px!important}
+#products .admin-product-table td:first-child{width:340px!important;min-width:340px!important;max-width:340px!important}
+#products .admin-product-table td:nth-child(n+2) .row-input{display:block;width:100%!important;min-width:0!important;max-width:100%!important;text-align:right;font-variant-numeric:tabular-nums}
+#products .admin-product-table td:nth-child(n+2){font-variant-numeric:tabular-nums;white-space:nowrap}
+#products .admin-product-table th:nth-child(n+2){white-space:normal;line-height:1.35;vertical-align:middle}
+@media(max-width:650px){#products .admin-product-table th:nth-child(n+2),#products .admin-product-table td:nth-child(n+2){width:132px!important;min-width:132px!important;max-width:132px!important}}
+</style>
