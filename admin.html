@@ -191,3 +191,36 @@ $('#export').onclick=()=>{let a=document.createElement('a');a.href=URL.createObj
 #products .admin-product-table td:nth-child(n+2) .tier-input+small{height:14px!important}
 @media(max-width:650px){#products .admin-product-table th:nth-child(n+2),#products .admin-product-table td:nth-child(n+2){width:96px!important;min-width:96px!important;max-width:96px!important}}
 </style>
+
+
+<style>
+/* Kepala kolom rata atas; isi angka dan input tepat di tengah tinggi baris. */
+#products .admin-product-table{table-layout:fixed!important}
+#products .admin-product-table thead th{
+  box-sizing:border-box!important;
+  height:68px!important;
+  min-height:68px!important;
+  padding:8px 4px 5px!important;
+  vertical-align:top!important;
+  text-align:center!important;
+  white-space:normal!important;
+  line-height:1.2!important;
+  overflow-wrap:break-word!important;
+}
+#products .admin-product-table tbody td{
+  box-sizing:border-box!important;
+  vertical-align:middle!important;
+}
+#products .admin-product-table tbody td:nth-child(n+2){
+  vertical-align:middle!important;
+}
+#products .admin-product-table tbody td:nth-child(n+2) .row-input{
+  vertical-align:middle!important;
+  margin-top:0!important;
+  margin-bottom:0!important;
+}
+#products .admin-product-table tbody td:nth-child(n+2) strong{
+  line-height:30px!important;
+  vertical-align:middle!important;
+}
+</style>
