@@ -40,7 +40,7 @@ function render(){
  root.className="grid";
  root.innerHTML=list.map(p=>{
   const tiers=p.tiers||[],first=activePrice(tiers,1);
-  const tierHtml=tiers.slice().sort((a,b)=>a.min_quantity-b.min_quantity).map(t=>'<div><span>'+Number(t.min_quantity).toLocaleString("id-ID")+'+ pcs</span><b>'+rupiah(t.unit_price)+'/pcs</b></div>').join("");
+  const sortedTiers=tiers.slice().sort((a,b)=>Number(a.min_quantity)-Number(b.min_quantity));const tierHtml=sortedTiers.map((t,i)=>{const min=Number(t.min_quantity),next=sortedTiers[i+1]?Number(sortedTiers[i+1].min_quantity):null;const range=next?(min.toLocaleString("id-ID")+"–"+(next-1).toLocaleString("id-ID")+" pcs"):(min.toLocaleString("id-ID")+"+ pcs");return '<div><span>'+range+'</span><b>'+rupiah(t.unit_price)+'/pcs</b></div>'}).join("");
   const image=p.image_url?'<img src="'+esc(p.image_url)+'" alt="'+esc(p.name)+'" loading="lazy">':'<span>▧</span>';
   return '<article class="card"><div class="photo">'+image+'</div><div class="body"><span class="cat">'+esc(p.category||"Lainnya")+'</span><h2 class="name">'+esc(p.name)+'</h2><div class="price">'+rupiah(first)+' <small class="muted">/pcs</small></div><div class="tiers"><b>Harga grosir</b>'+tierHtml+'</div><div class="qtyrow"><label class="muted" for="q-'+p.id+'">Jumlah</label><input id="q-'+p.id+'" type="number" min="1" value="1" oninput="recalc(\''+p.id+'\')"></div><div class="total" id="total-'+p.id+'">Total: '+rupiah(first)+'</div><div class="actions"><button class="btn primary" onclick="addToCart(\''+p.id+'\')">+ Keranjang</button></div></div></article>';
  }).join("");
